@@ -19,27 +19,6 @@
     scale: 1;
   }
 }
-/* Mechanical counter: digit drums */
-.soon-count.is-odo {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-}
-.odo {
-  display: block;
-  height: 72px;
-  overflow: hidden;
-}
-.odo-col {
-  display: block;
-}
-.odo-col > span {
-  display: block;
-  height: 72px;
-  line-height: 72px;
-  text-align: center;
-}
-
 /* Nothing (phone shadow canvases, confetti) may widen the page: no sideways dragging */
 html,
 body {

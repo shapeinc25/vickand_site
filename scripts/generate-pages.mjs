@@ -95,6 +95,7 @@ export function generatePages(root, { development = false } = {}) {
         publisherName: html(site.publisher.name),
         publisherAddress: html(site.publisher.postalAddress),
         supportEmail: html(site.publisher.email),
+        releaseConsentVersion: html(legal.releaseConsentVersion),
         image: `${origin}/og-image${lang === "ru" ? "-ru" : lang === "uk" ? "-ua" : ""}.jpg`,
         alternates:
           languages
@@ -141,7 +142,11 @@ export function generatePages(root, { development = false } = {}) {
         };
         const text = (value) => substitute(value, replacements);
         vars.documentTitle = html(text(document.title));
-        vars.documentIntro = html(localized("legalUpdated", `Last updated: 27 November 2026`));
+        vars.documentIntro = html(
+          page.kind === "privacy"
+            ? localized("privacyUpdated", "Last updated: 30 November 2026")
+            : localized("legalUpdated", "Last updated: 27 November 2026"),
+        );
         vars.documentToc = document.sections.map((s) => `<a href="#${html(s.id)}">${html(s.title)}</a>`).join("");
         vars.documentContent = document.sections
           .map(

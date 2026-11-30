@@ -6,6 +6,7 @@ import { load } from "cheerio";
 const root = process.cwd(),
   dist = path.join(root, "dist");
 const site = JSON.parse(fs.readFileSync("src/data/site.json", "utf8"));
+const legal = JSON.parse(fs.readFileSync("src/data/legal.json", "utf8"));
 const pages = JSON.parse(fs.readFileSync(".generated/manifest.json", "utf8"));
 const errors = [],
   warnings = [];
@@ -38,18 +39,7 @@ for (const page of pages) {
     "incorrect search rule",
   );
   assert(!/\{\{\w+\}\}|Content to be added|href="undefined"/.test(source), "unresolved placeholder");
-  const demoCounter = $('#soon-count[data-count-source="demo"]');
-  const expectedDemoCount = page.kind === "apps" ? 1 : 0;
-  assert(
-    (source.match(/\b1,240\b/g)?.length || 0) === expectedDemoCount &&
-      demoCounter.length === expectedDemoCount &&
-      (expectedDemoCount === 0 ||
-        (demoCounter.text() === "1,240" &&
-          demoCounter.attr("data-count") === "1240" &&
-          $('.soon-front[aria-describedby="soon-count-note"]').length === 1 &&
-          $("#soon-count-note").text().trim())),
-    "demonstration count must be marked and limited to the signup card",
-  );
+  assert(!$('[data-count-source="demo"]').length, "no demonstration subscriber counts");
   const ids = new Set();
   $("[id]").each((_, element) => {
     const id = $(element).attr("id");
@@ -112,8 +102,20 @@ for (const page of pages) {
   });
   if (page.kind === "apps") {
     assert($('#subscribe-form [type="email"][required]').length === 1, "release-news form needs a required email");
-    assert($("#subscribe-form").attr("data-consent-version") === "launch-submit-2026-11-27", "missing consent version");
+    assert(
+      $("#subscribe-form").attr("data-consent-version") === legal.releaseConsentVersion,
+      "missing consent version",
+    );
     assert(!$('#subscribe-form input[type="checkbox"]').length, "release-news consent is given by submission");
+    const localPath = (route) => (page.lang === "en" ? `/${route}/` : `/${page.lang}/${route}/`);
+    const noticeRoutes = $("#subscribe-notice a")
+      .map((_, n) => $(n).attr("href"))
+      .get();
+    assert(noticeRoutes.includes(localPath("privacy")), "subscribe notice must link to the local policy");
+    assert(
+      noticeRoutes.includes(localPath("email-preferences")),
+      "subscribe notice must link to local email preferences",
+    );
     const daydraft = $("#daydraft .screen-image")
       .map((_, image) => $(image).attr("data-banner") || $(image).attr("src"))
       .get();

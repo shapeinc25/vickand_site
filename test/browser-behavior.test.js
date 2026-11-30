@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { JSDOM } from "jsdom";
+import legal from "../src/data/legal.json" with { type: "json" };
 
 const source = (file) => fs.readFileSync(new URL("../" + file, import.meta.url), "utf8");
-const apps = source("src/pages/index.html"),
+const apps = source("src/pages/index.html").replace("{{releaseConsentVersion}}", legal.releaseConsentVersion),
   ux = source("src/pages/ux/index.html");
 const support = source("src/partials/components/support-dialog.html");
 function fixture(t, html = apps, url = "https://vickand.test/") {
@@ -67,7 +68,7 @@ test("pending form locks its fields and ignores a second submit; accepted delive
   submit(w, form);
   assert.equal(calls.length, 1);
   assert.equal(JSON.parse(calls[0][1].body).launchConsent, true);
-  assert.equal(JSON.parse(calls[0][1].body).consentVersion, "launch-submit-2026-11-27");
+  assert.equal(JSON.parse(calls[0][1].body).consentVersion, legal.releaseConsentVersion);
   assert.equal(form.querySelector("[name=email]").disabled, true);
   assert.equal(form.getAttribute("aria-busy"), "true");
   submit(w, form);
@@ -76,8 +77,8 @@ test("pending form locks its fields and ignores a second submit; accepted delive
   await settle();
   assert.equal(form.querySelector("[name=email]").disabled, false);
   assert.equal(form.querySelector("[name=email]").value, "");
-  assert.equal(form.querySelector(".soon-btn-label").textContent, "Subscribed");
-  assert.equal(form.querySelector("#subscribe-msg").textContent, "Thank you for subscribing!");
+  assert.equal(form.querySelector(".soon-btn-label").textContent, "Request sent");
+  assert.equal(form.querySelector("#subscribe-msg").textContent, "Thanks! We received your request.");
   assert.equal(form.querySelector("#subscribe-msg").hidden, false);
   assert.equal(form.querySelector("[name=email]").readOnly, true);
   assert.equal(form.classList.contains("is-done"), true);

@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { Resend } from "resend";
+import legal from "../src/data/legal.json" with { type: "json" };
 
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
-const CONSENT_VERSIONS = new Set(["launch-2026-11-27", "launch-submit-2026-11-27"]);
+const CONSENT_VERSIONS = new Set(["launch-2026-11-27", "launch-submit-2026-11-27", legal.releaseConsentVersion]);
 const SUPPORT_ISSUES = new Set(["Bug report", "Feedback", "Other", "Email preferences", "Privacy request"]);
 const LOCALES = new Set(["en", "ru", "uk"]);
 const HELP = new Set([

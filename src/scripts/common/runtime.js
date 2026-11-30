@@ -105,11 +105,6 @@ document.querySelectorAll("a[data-language]").forEach((link) =>
       return;
     }
     try {
-      localStorage.setItem("vickand-lang", link.dataset.language);
-    } catch {
-      /* Locale links work without storage. */
-    }
-    try {
       const readingLine = Math.min(80, window.innerHeight / 5);
       let sectionId = "";
       let offset = 0;

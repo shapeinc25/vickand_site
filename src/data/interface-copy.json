@@ -12,7 +12,6 @@
     "Pause motion": "Остановить анимацию",
     "Enable motion": "Включить анимацию",
     "Three mini games. Play while you wait": "Три мини-игры. Играйте, пока ждёте",
-    "Demonstration counter.": "Демонстрационный счётчик.",
     "mini games to play": "мини-игры для вас",
     "Illustrative before-and-after examples from our own product.": "Демонстрационные примеры «до и после» из нашего продукта.",
     "We use these details to answer your request.": "Эти данные нужны, чтобы ответить на ваш запрос.",
@@ -69,7 +68,15 @@
     "Plan less, earn more.": "Меньше планов — больше результата.",
     "Square": "Клетка",
     "Cell": "Клетка",
-    "Catch the falling balls. Use Left and Right arrows to tilt; press Space to centre.": "Ловите падающие шарики. Стрелки влево и вправо наклоняют доску; пробел выравнивает её."
+    "Catch the falling balls. Use Left and Right arrows to tilt; press Space to centre.": "Ловите падающие шарики. Стрелки влево и вправо наклоняют доску; пробел выравнивает её.",
+    "We use your details to review your project and reply by email.": "Мы рассмотрим ваш проект и ответим по почте.",
+    "We use your details to respond to your support request.": "Мы используем ваши данные, чтобы ответить на обращение.",
+    "Mini-games": "Мини-игры",
+    "Open the mini-games": "Открыть мини-игры",
+    "Request sent": "Запрос отправлен",
+    "Thanks! We received your request.": "Спасибо! Мы получили ваш запрос.",
+    "Subscribe to emails from Vickand about new apps and games.": "Подпишитесь на письма Vickand о новых приложениях и играх.",
+    "Unsubscribe at any time": "Отписаться можно в любой момент"
   },
   "uk": {
     "Website Privacy Policy": "Політика конфіденційності сайту",
@@ -83,7 +90,6 @@
     "Pause motion": "Зупинити анімацію",
     "Enable motion": "Увімкнути анімацію",
     "Three mini games. Play while you wait": "Три мінігри. Грайте, поки чекаєте",
-    "Demonstration counter.": "Демонстраційний лічильник.",
     "mini games to play": "мінігри для вас",
     "Illustrative before-and-after examples from our own product.": "Демонстраційні приклади «до та після» з нашого продукту.",
     "We use these details to answer your request.": "Ці дані потрібні, щоб відповісти на ваш запит.",
@@ -140,6 +146,14 @@
     "Plan less, earn more.": "Менше планів — більше результату.",
     "Square": "Клітинка",
     "Cell": "Клітинка",
-    "Catch the falling balls. Use Left and Right arrows to tilt; press Space to centre.": "Ловіть кульки. Стрілки вліво та вправо нахиляють дошку; пробіл вирівнює її."
+    "Catch the falling balls. Use Left and Right arrows to tilt; press Space to centre.": "Ловіть кульки. Стрілки вліво та вправо нахиляють дошку; пробіл вирівнює її.",
+    "We use your details to review your project and reply by email.": "Ми розглянемо ваш проєкт і відповімо поштою.",
+    "We use your details to respond to your support request.": "Ми використовуємо ваші дані, щоб відповісти на звернення.",
+    "Mini-games": "Мініігри",
+    "Open the mini-games": "Відкрити мініігри",
+    "Request sent": "Запит надіслано",
+    "Thanks! We received your request.": "Дякуємо! Ми отримали ваш запит.",
+    "Subscribe to emails from Vickand about new apps and games.": "Підпишіться на листи Vickand про нові застосунки та ігри.",
+    "Unsubscribe at any time": "Відписатися можна будь-коли"
   }
 }

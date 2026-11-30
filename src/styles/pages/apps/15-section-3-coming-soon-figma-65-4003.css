@@ -51,16 +51,10 @@
   position: relative;
   perspective: 1100px;
 }
-.soon-count {
+.soon-game-title {
+  position: relative;
   margin: 0;
-  font: 400 64px/72px var(--font-display);
-  letter-spacing: -0.64px;
-  color: inherit;
-}
-.soon-count-label {
-  margin: 0;
-  font: 400 18px/28px var(--font-body);
-  color: inherit;
+  font: 400 36px/42px var(--font-display);
 }
 .soon-notify {
   margin: 0;

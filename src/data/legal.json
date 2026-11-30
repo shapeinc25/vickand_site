@@ -1,19 +1,16 @@
 {
-  "status": "review-draft-eu-controller-confirmed-operational-details-to-verify",
+  "status": "published-operator-confirmed",
   "scope": "Vickand website only; separate app policies remain separate",
   "operator": {
     "name": "{{publisherName}}",
     "address": "{{publisherAddress}}",
     "email": "{{supportEmail}}"
   },
-  "lastUpdated": null,
+  "lastUpdated": "2026-11-30",
   "editorialGates": [
-    "Substitute confirmed operator values from publisher.json into existing 3 placeholders; no entity/registration number or DPO is asserted. Set actual adoption date.",
-    "Verify final implementation matches support, consent receipt and local storage descriptions. Retention/deletion/rights-handling statements are operational commitments requiring adoption.",
-    "Verify actual Vercel plan/contract coverage (published DPA specifies Pro and Enterprise), destination/subprocessor inventory, mailbox provider and retention/access settings. Public incorporation of a provider DPA is evidence of contract terms, not proof of account geography or completed transfer assessment.",
-    "Cloudflare proxying the apex website is confirmed by a fresh live response reported by the parent (server=cloudflare, cf-ray and x-vercel-id, 302 Vercel Authentication). Verify exact logging/security features and downstream geography; do not describe it as DNS-only.",
-    "Before any release-news send, verify recipient address, retrievable consent scope/evidence and withdrawal status, and operate an easy unsubscribe/suppression process. Double opt-in is recommended for address verification, not stated as universally mandatory.",
-    "Keep GDPR rights and legal bases in the main policy. Only unresolved provider/account details remain to be verified; do not gate EU rights or controller duties as hypothetical."
+    "Keep approved operator details and reflect actual data flows, retention and rights handling in all three languages.",
+    "Check provider contracts and processing locations for the actual accounts. The provider's public DPA alone does not establish account coverage.",
+    "Before release broadcasts, verify addresses and consent evidence and test unsubscribe and suppression with a controlled recipient."
   ],
   "locales": {
     "en": {
@@ -25,14 +22,14 @@
             "title": "Who is responsible",
             "paragraphs": [
               "{{publisherName}}, {{publisherAddress}}, is the controller responsible for personal data handled for the Vickand website. We are established in Bulgaria. Contact {{supportEmail}} about this policy or your personal information.",
-              "This policy covers the Vickand website and messages you send through it or to our support address. Shape Mania, DayDraft, Flying Ladders and Kinetwo have their own app privacy information. This website policy does not replace those policies or the policies of app stores and other linked services."
+              "This policy covers the Vickand website, requests you send through it and correspondence at our support and services addresses. Shape Mania, DayDraft, Flying Ladders and Kinetwo have their own app privacy information."
             ]
           },
           {
             "id": "information",
             "title": "Information you provide",
             "paragraphs": [
-              "A UX scoping or contact request asks for your name, email address and the kind of help you need. You may also provide a product link and a message. A release-news request asks for your email address and your explicit request to receive release news. We also process the consent details submitted with that request, such as its wording/version and submission time. Support requests include your contact details and the issue or message you choose to share.",
+              "The UX scoping form requires your name, email address, the kind of help you need and a short description of your project. The product link is optional. The support form requires an email address and a topic. Your name and a description are optional there. For release news we collect your email address and information about your request, including its consent version, language and time.",
               "If you email us directly, we receive your sender details, subject, message and any attachments you include. Please send only what is needed for your request. Do not send passwords, payment-card details, sensitive personal information or private information about other people."
             ]
           },
@@ -105,7 +102,7 @@
             "id": "storage",
             "title": "Browser storage and preferences",
             "paragraphs": [
-              "We do not use website analytics or advertising trackers. Fonts and visual assets are served from the website. The site saves your language preference in local storage on your device. Mini-game state stays in browser memory and is not sent to us by the games.",
+              "The site uses temporary browser session storage to carry your reading position across a language switch. We clear that entry when the next page loads. Mini-game state stays in page memory. We use no website analytics or advertising trackers, and serve fonts and artwork from the site.",
               "You can remove locally saved settings through your browser’s site-data controls. Clearing them resets the saved preferences. The site can also read your browser or device settings to adapt language and reduce demanding animations."
             ]
           },
@@ -231,14 +228,14 @@
             "title": "Кто отвечает за данные",
             "paragraphs": [
               "{{publisherName}}, {{publisherAddress}}, отвечает за обработку персональных данных сайта Vickand в качестве контролёра. Мы находимся в Болгарии. По вопросам этой политики и ваших данных пишите на {{supportEmail}}.",
-              "Эта политика относится к сайту Vickand и сообщениям, которые вы отправляете через сайт или на адрес поддержки. Для Shape Mania, DayDraft, Flying Ladders и Kinetwo действует отдельная информация о конфиденциальности приложений. Эта политика не заменяет её, а также политики магазинов приложений и других внешних сервисов."
+              "Эта политика охватывает сайт Vickand, обращения через формы и переписку с нашей поддержкой и командой услуг. У Shape Mania, DayDraft, Flying Ladders и Kinetwo есть отдельные политики конфиденциальности приложений."
             ]
           },
           {
             "id": "information",
             "title": "Какие данные вы предоставляете",
             "paragraphs": [
-              "В запросе на первичную оценку UX или обращении мы просим указать имя, адрес электронной почты и нужный вид помощи. По желанию вы можете добавить ссылку на продукт и сообщение. В запросе новостей о выпусках нужны email и ваше явное согласие на такие новости. Мы также обрабатываем переданные с запросом сведения о согласии, например текст или версию согласия и время отправки. Обращение в поддержку содержит ваши контактные данные и описание проблемы или сообщение, которое вы решите отправить.",
+              "В форме первичной оценки UX обязательны имя, email, вид помощи и краткое описание проекта. Ссылку на продукт можно оставить пустой. В форме поддержки обязательны email и тема обращения. Имя и описание можно добавить по желанию. Для новостей о релизах мы получаем email и сведения о запросе, включая версию согласия, язык и время отправки.",
               "Если вы пишете нам по электронной почте, мы получаем данные отправителя, тему, текст и приложенные файлы. Отправляйте только то, что нужно для обращения. Не указывайте пароли, данные платёжных карт, чувствительные персональные данные или частную информацию о других людях."
             ]
           },
@@ -263,7 +260,7 @@
             "id": "providers",
             "title": "Хостинг и доставка почты",
             "paragraphs": [
-              "Сайт размещён на Vercel. Провайдер обрабатывает данные соединения и запросов, например IP-адреса, запрошенные страницы, время и сведения о браузере и запросе, чтобы обеспечивать работу и защиту сайта. Resend обрабатывает данные из форм и доставляет письма в назначенную почтовый ящик команды. Код форм записывает в технические журналы тип запроса, статус доставки и идентификаторы почтовой доставки.",
+              "Сайт размещён на Vercel. Провайдер обрабатывает данные соединения и запросов, например IP-адреса, запрошенные страницы, время и сведения о браузере и запросе, чтобы обеспечивать работу и защиту сайта. Resend обрабатывает данные из форм и доставляет письма в рабочий почтовый ящик команды. Код форм записывает в технические журналы тип запроса, статус доставки и идентификаторы почтовой доставки.",
               "Cloudflare проксирует трафик сайта перед Vercel, обеспечивая сетевую доставку и защиту. Сервис обрабатывает IP-адреса и данные HTTP-запросов, включая данные форм при их прохождении через сервис.",
               "Если включена переадресация почты поддержки, Resend также получает письма поддержки и пересылает команде данные отправителя, сообщение и вложения. Наш почтовый провайдер обрабатывает эту переписку. Доступ к нужным сведениям имеют уполномоченные лица, работающие с обращением. Мы также можем передать данные органам власти при обязательном требовании закона либо когда это правомерно необходимо для противодействия злоупотреблениям или предъявления, осуществления и защиты правовых требований.",
               "Провайдеры обрабатывают сервисные данные в рамках своих соглашений об обработке. Для некоторых данных безопасности, учётной записи или данных, создаваемых сервисом, они могут отдельно выступать контролёрами в соответствии со своими уведомлениями о конфиденциальности."
@@ -311,7 +308,7 @@
             "id": "storage",
             "title": "Хранение в браузере и настройки",
             "paragraphs": [
-              "На сайте нет аналитики посещений и рекламных трекеров. Шрифты и графика загружаются с самого сайта. Сайт сохраняет выбранный язык в local storage на вашем устройстве. Состояние мини-игр остаётся в памяти браузера; игры не отправляют его нам.",
+              "При смене языка сайт временно сохраняет позицию прокрутки в хранилище текущей сессии браузера. Запись удаляется при загрузке следующей страницы. Состояние мини-игр остаётся в памяти страницы. На сайте нет аналитики посещений и рекламных трекеров. Шрифты и графика загружаются с сайта.",
               "Сохранённые настройки можно удалить через управление данными сайтов в браузере. Это сбросит сохранённый выбор. Сайт также может учитывать настройки браузера или устройства, чтобы выбрать язык и уменьшить нагрузку от анимаций."
             ]
           },
@@ -437,14 +434,14 @@
             "title": "Хто відповідає за дані",
             "paragraphs": [
               "{{publisherName}}, {{publisherAddress}}, відповідає за обробку персональних даних сайту Vickand як контролер. Ми перебуваємо в Болгарії. Із запитаннями щодо цієї політики та ваших даних звертайтеся на {{supportEmail}}.",
-              "Ця політика стосується сайту Vickand і повідомлень, які ви надсилаєте через сайт або на адресу підтримки. Для Shape Mania, DayDraft, Flying Ladders і Kinetwo діє окрема інформація про конфіденційність застосунків. Ця політика не замінює її, а також політики магазинів застосунків та інших зовнішніх сервісів."
+              "Ця політика охоплює сайт Vickand, звернення через форми та листування з нашою підтримкою і командою послуг. Shape Mania, DayDraft, Flying Ladders і Kinetwo мають окремі політики конфіденційності застосунків."
             ]
           },
           {
             "id": "information",
             "title": "Які дані ви надаєте",
             "paragraphs": [
-              "У запиті на первинну оцінку UX або зверненні ми просимо вказати ім’я, електронну адресу та потрібний вид допомоги. За бажанням можна додати посилання на продукт і повідомлення. У запиті новин про випуски потрібні email і ваша явна згода на такі новини. Ми також обробляємо передані із запитом відомості про згоду, наприклад текст або версію згоди та час надсилання. Звернення до підтримки містить ваші контактні дані та опис проблеми або повідомлення, яке ви вирішите надіслати.",
+              "У формі первинної оцінки UX обов’язкові ім’я, електронна адреса, вид допомоги й короткий опис проєкту. Посилання на продукт можна залишити порожнім. У формі підтримки обов’язкові електронна адреса й тема звернення. Ім’я та опис можна додати за бажанням. Для новин про релізи ми отримуємо електронну адресу й відомості про запит, зокрема версію згоди, мову й час надсилання.",
               "Якщо ви пишете нам електронною поштою, ми отримуємо дані відправника, тему, текст і додані файли. Надсилайте лише те, що потрібно для звернення. Не вказуйте паролі, дані платіжних карток, чутливі персональні дані або приватну інформацію про інших людей."
             ]
           },
@@ -517,7 +514,7 @@
             "id": "storage",
             "title": "Зберігання у браузері та налаштування",
             "paragraphs": [
-              "На сайті немає аналітики відвідувань і рекламних трекерів. Шрифти та графіка завантажуються із самого сайту. Сайт зберігає вибрану мову в local storage на вашому пристрої. Стан мініігор залишається в пам’яті браузера; ігри не надсилають його нам.",
+              "Під час зміни мови сайт тимчасово зберігає позицію прокручування у сховищі поточної сесії браузера. Запис видаляється, коли завантажується наступна сторінка. Стан мініігор залишається в пам’яті сторінки. Сайт не використовує аналітику відвідувань і рекламні трекери. Шрифти й графіка завантажуються із сайту.",
               "Збережені налаштування можна видалити через керування даними сайтів у браузері. Це скине збережений вибір. Сайт також може враховувати налаштування браузера або пристрою, щоб вибрати мову й зменшити навантаження від анімацій."
             ]
           },
@@ -636,9 +633,11 @@
     }
   },
   "implementationAssumptions": [
-    "Parent implementation plan: EN/RU/UK server-rendered routes; local language preference; mini-game state only in memory; support kind added to fixed-recipient mail handler; release-news request carries consent by submitting the dedicated release-news form and request-sent wording. Verify against final source before integrating.",
-    "Parent verified Cloudflare HTTP proxy in front of Vercel at vickand.com; exact Vercel account plan and owner mailbox provider remain unverified."
+    "EN/RU/UK routes are generated during the build. Session storage carries scroll position across a locale switch and mini-game state remains in page memory.",
+    "Forms send receipts to the fixed team mailbox. Release-news consent is given by submitting the separate opt-in form. The form sends a request receipt and does not automatically enrol the address in a campaign.",
+    "The domain is proxied through Cloudflare and the site is hosted on Vercel. Check the contract and data location for each provider and for the team mailbox."
   ],
   "jurisdictionContext": "Confirmed EU-established individual controller in Bulgaria. GDPR disclosures are core policy content, not a hypothetical supplement.",
-  "confirmedOperatorSource": "/Users/andrew/Desktop/LoveCo/website/src/data/publisher.json; user explicitly authorized reuse. Parent substitutes the existing name/address/email placeholders. Do not use an old Canadian address."
+  "confirmedOperatorSource": "/Users/andrew/Desktop/LoveCo/website/src/data/publisher.json; user explicitly authorized reuse. Parent substitutes the existing name/address/email placeholders. Do not use an old Canadian address.",
+  "releaseConsentVersion": "launch-submit-2026-11-30"
 }

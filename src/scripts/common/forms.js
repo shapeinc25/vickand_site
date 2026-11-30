@@ -189,7 +189,7 @@ function configureForm(form, kind) {
       !window.__reduced && typeof submit.animate === "function" && getComputedStyle(form).flexDirection !== "column";
     const previousWidth = animateWidth ? submit.getBoundingClientRect().width : 0;
     buttonWidthAnimation?.cancel();
-    label.textContent = done ? t("Subscribed") : original;
+    label.textContent = done ? t("Request sent") : original;
     if (animateWidth) {
       // Measure the destination at its final icon width, then let the authored tick transition play.
       tick.style.width = done ? "20px" : "0px";
@@ -210,7 +210,7 @@ function configureForm(form, kind) {
     form.classList.toggle("is-done", done);
     waitlistEmail.readOnly = done;
     waitlistBox.classList.toggle("is-success", done);
-    waitlistMessage.textContent = t(done ? "Thank you for subscribing!" : "Enter a valid email address");
+    waitlistMessage.textContent = t(done ? "Thanks! We received your request." : "Enter a valid email address");
     waitlistMessage.hidden = !done;
     if (done) submit.setAttribute("aria-disabled", "true");
     else submit.removeAttribute("aria-disabled");
@@ -380,7 +380,6 @@ function configureForm(form, kind) {
     }
     if (!form.classList.contains("is-done")) return;
     celebrateSubmission(submit);
-    if (waitlistEmail) document.dispatchEvent(new Event("vickand:subscribed"));
     if (supportModal) {
       // Let the same button animation finish before showing the support confirmation.
       resetTimer = setTimeout(

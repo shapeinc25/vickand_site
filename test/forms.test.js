@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createFormsHandler } from "../server/forms.js";
+import legal from "../src/data/legal.json" with { type: "json" };
 
 const valid = {
   kind: "contact",
@@ -114,22 +115,17 @@ test("retries keep an idempotency key; edited messages get a different one", asy
 });
 test("waitlist notifications use their own published template and fixed recipient", async () => {
   const { handler, calls } = fixture();
-  assert.equal(
-    (
-      await handler(
-        request({
-          kind: "waitlist",
-          email: valid.email,
-          launchConsent: true,
-          consentVersion: "launch-2026-11-27",
-          locale: "en",
-        }),
-      )
-    ).status,
-    200,
-  );
-  assert.equal(calls[0][0].template.id, config.RESEND_WAITLIST_TEMPLATE_ID);
-  assert.deepEqual(calls[0][0].template.variables, { SENDER_EMAIL: valid.email });
+  for (const consentVersion of ["launch-2026-11-27", "launch-submit-2026-11-27", legal.releaseConsentVersion]) {
+    const body = { kind: "waitlist", email: valid.email, launchConsent: true, consentVersion, locale: "en" };
+    assert.equal((await handler(request(body))).status, 200);
+    const [email] = calls.at(-1);
+    assert.equal(email.template.id, config.RESEND_WAITLIST_TEMPLATE_ID);
+    assert.deepEqual(email.template.variables, { SENDER_EMAIL: valid.email });
+    assert.deepEqual(email.to, [config.CONTACT_TO_EMAIL]);
+    assert.equal(email.headers["X-Vickand-Consent-Version"], consentVersion);
+    assert.equal((await handler(request({ ...body, launchConsent: false }))).status, 400);
+  }
+  assert.equal(calls.length, 3);
 });
 
 test("support requests use a fixed recipient and validated issue without requiring a new template", async () => {
