@@ -183,7 +183,7 @@ function configureForm(form, kind) {
   const waitlistMessage = waitlistBox?.querySelector(".input-message");
   let resetTimer;
   let buttonWidthAnimation;
-  const setWaitlistDone = (done) => {
+  const setWaitlistDone = (done, confirmationRequired = false) => {
     const tick = submit.querySelector(".tick");
     const animateWidth =
       !window.__reduced && typeof submit.animate === "function" && getComputedStyle(form).flexDirection !== "column";
@@ -210,7 +210,10 @@ function configureForm(form, kind) {
     form.classList.toggle("is-done", done);
     waitlistEmail.readOnly = done;
     waitlistBox.classList.toggle("is-success", done);
-    waitlistMessage.textContent = t(done ? "Thanks! We received your request." : "Enter a valid email address");
+    const waitlistSuccess = confirmationRequired
+      ? "Check your email to confirm your subscription."
+      : "Thanks! We received your request.";
+    waitlistMessage.textContent = t(done ? waitlistSuccess : "Enter a valid email address");
     waitlistMessage.hidden = !done;
     if (done) submit.setAttribute("aria-disabled", "true");
     else submit.removeAttribute("aria-disabled");
@@ -356,7 +359,7 @@ function configureForm(form, kind) {
       requestId = "";
       form.reset();
       if (waitlistEmail) {
-        setWaitlistDone(true);
+        setWaitlistDone(true, result.confirmationRequired === true);
         resetTimer = setTimeout(resetWaitlist, 10000);
       } else {
         setMessageDone(true);

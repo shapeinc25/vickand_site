@@ -56,6 +56,19 @@
   margin: 0;
   font: 400 36px/42px var(--font-display);
 }
+.soon-count-summary {
+  position: relative;
+  margin: 0;
+}
+.soon-count {
+  display: block;
+  font: 400 64px/72px var(--font-display);
+  letter-spacing: -0.64px;
+}
+.soon-count-label {
+  display: block;
+  font: 400 18px/28px var(--font-body);
+}
 .soon-notify {
   margin: 0;
   font: 400 22px/30px var(--font-display);

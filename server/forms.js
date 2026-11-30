@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { Resend } from "resend";
+import { sendReleaseConfirmation } from "./release-subscription.js";
 import legal from "../src/data/legal.json" with { type: "json" };
 
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
@@ -111,6 +112,21 @@ export function createFormsHandler({ env = process.env, client = (key) => new Re
     } else if (kind === "waitlist") {
       if (body.launchConsent !== true || !CONSENT_VERSIONS.has(body.consentVersion) || !LOCALES.has(body.locale))
         return json({ error: "Please explicitly request release news using the current form." }, 400);
+      if (env.RELEASE_SIGNUP_SECRET && env.RESEND_RELEASE_SEGMENT_ID && env.RESEND_RECEIVING_API_KEY) {
+        try {
+          const sent = await sendReleaseConfirmation({
+            email,
+            locale: body.locale,
+            version: body.consentVersion,
+            env,
+            client,
+          });
+          if (sent) return json({ ok: true, confirmationRequired: true });
+        } catch {
+          logger.error("Release confirmation email service could not be reached");
+        }
+        return json({ error: "Your request could not be sent. Please try again shortly." }, 503);
+      }
       variables = { SENDER_EMAIL: email };
       templateId = env.RESEND_WAITLIST_TEMPLATE_ID;
     } else return json({ error: "Unknown form." }, 400);

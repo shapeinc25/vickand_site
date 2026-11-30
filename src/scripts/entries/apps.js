@@ -20,4 +20,5 @@ import "../apps/statement.js";
 import "../apps/hero-carousel.js";
 import { loadNearViewport } from "../common/near-viewport.js";
 
+loadNearViewport(document.getElementById("coming-soon"), () => import("../apps/subscription-count.js"), "320px");
 loadNearViewport(document.getElementById("story"), () => import("../apps/story.js"), "480px");

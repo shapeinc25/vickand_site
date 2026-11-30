@@ -74,7 +74,17 @@
     "Request sent": "Запрос отправлен",
     "Thanks! We received your request.": "Спасибо! Мы получили ваш запрос.",
     "Unsubscribe at any time": "Отписаться можно в любой момент",
-    "Get Vickand release news by email.": "Новости о релизах Vickand по почте."
+    "Get Vickand release news by email.": "Новости о релизах Vickand по почте.",
+    "Release subscribers": "Подписаны на новости",
+    "Confirm your subscription": "Подтвердите подписку",
+    "Confirm that you want email about new Vickand apps and games.": "Подтвердите, что хотите получать письма о новых приложениях и играх Vickand.",
+    "Confirm subscription": "Подтвердить подписку",
+    "Back to Apps & Games": "К приложениям и играм",
+    "Check your email to confirm your subscription.": "Проверьте почту и подтвердите подписку.",
+    "This link has expired or is invalid. Request a new link on the home page.": "Ссылка недействительна или устарела. Запросите новую на главной странице.",
+    "This address has opted out. Contact support to subscribe again.": "Для этого адреса действует отписка. Чтобы подписаться снова, свяжитесь с поддержкой.",
+    "Subscription confirmed. You’ll receive Vickand release news.": "Подписка подтверждена. Вы будете получать новости о релизах Vickand.",
+    "We couldn’t confirm your subscription. Please try again.": "Не удалось подтвердить подписку. Попробуйте ещё раз."
   },
   "uk": {
     "Website Privacy Policy": "Політика конфіденційності сайту",
@@ -150,6 +160,16 @@
     "Request sent": "Запит надіслано",
     "Thanks! We received your request.": "Дякуємо! Ми отримали ваш запит.",
     "Unsubscribe at any time": "Відписатися можна будь-коли",
-    "Get Vickand release news by email.": "Новини про релізи Vickand поштою."
+    "Get Vickand release news by email.": "Новини про релізи Vickand поштою.",
+    "Release subscribers": "Підписані на новини",
+    "Confirm your subscription": "Підтвердьте підписку",
+    "Confirm that you want email about new Vickand apps and games.": "Підтвердьте, що хочете отримувати листи про нові застосунки та ігри Vickand.",
+    "Confirm subscription": "Підтвердити підписку",
+    "Back to Apps & Games": "До застосунків та ігор",
+    "Check your email to confirm your subscription.": "Перевірте пошту й підтвердьте підписку.",
+    "This link has expired or is invalid. Request a new link on the home page.": "Посилання недійсне або застаріло. Запитайте нове на головній сторінці.",
+    "This address has opted out. Contact support to subscribe again.": "Для цієї адреси діє відписка. Щоб підписатися знову, зверніться до підтримки.",
+    "Subscription confirmed. You’ll receive Vickand release news.": "Підписку підтверджено. Ви отримуватимете новини про релізи Vickand.",
+    "We couldn’t confirm your subscription. Please try again.": "Не вдалося підтвердити підписку. Спробуйте ще раз."
   }
 }

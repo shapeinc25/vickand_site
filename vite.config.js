@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import { generatePages } from "./scripts/generate-pages.mjs";
 import { createFormsHandler } from "./server/forms.js";
+import { createReleaseSubscriptionHandler } from "./server/release-subscription.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 export default defineConfig(({ mode, command }) => {
@@ -29,37 +30,46 @@ export default defineConfig(({ mode, command }) => {
               server.ws.send({ type: "full-reload" });
             }
           });
-          server.middlewares.use("/api/forms", async (req, res) => {
-            try {
-              const bytes = [];
-              let size = 0;
-              for await (const chunk of req) {
-                size += chunk.length;
-                if (size > 16384) {
-                  res.statusCode = 413;
-                  res.end();
-                  return;
+          const localEnvironment =
+            environment.VICKAND_ENABLE_LOCAL_EMAIL === "true"
+              ? environment
+              : { ...environment, RESEND_API_KEY: "", RESEND_RECEIVING_API_KEY: "" };
+          const routes = {
+            "/api/forms": createFormsHandler({ env: localEnvironment }),
+            "/api/release-subscription": createReleaseSubscriptionHandler({ env: localEnvironment }),
+          };
+          for (const [route, handler] of Object.entries(routes)) {
+            server.middlewares.use(route, async (req, res) => {
+              try {
+                const bytes = [];
+                let size = 0;
+                for await (const chunk of req) {
+                  size += chunk.length;
+                  if (size > 16384) {
+                    res.statusCode = 413;
+                    res.end();
+                    return;
+                  }
+                  bytes.push(chunk);
                 }
-                bytes.push(chunk);
+                const request = new Request(
+                  new URL(req.originalUrl || route, `http://${req.headers.host || "127.0.0.1"}`),
+                  {
+                    method: req.method,
+                    headers: req.headers,
+                    ...(!["GET", "HEAD"].includes(req.method) ? { body: Buffer.concat(bytes) } : {}),
+                  },
+                );
+                const response = await handler(request);
+                res.writeHead(response.status, Object.fromEntries(response.headers));
+                res.end(Buffer.from(await response.arrayBuffer()));
+              } catch {
+                res.statusCode = 503;
+                res.setHeader("Content-Type", "application/json");
+                res.end(JSON.stringify({ error: "Email is unavailable. Please email support@vickand.com." }));
               }
-              const request = new Request(new URL("/api/forms", `http://${req.headers.host || "127.0.0.1"}`), {
-                method: req.method,
-                headers: req.headers,
-                ...(!["GET", "HEAD"].includes(req.method) ? { body: Buffer.concat(bytes) } : {}),
-              });
-              const localEnvironment =
-                environment.VICKAND_ENABLE_LOCAL_EMAIL === "true"
-                  ? environment
-                  : { ...environment, RESEND_API_KEY: "" };
-              const response = await createFormsHandler({ env: localEnvironment })(request);
-              res.writeHead(response.status, Object.fromEntries(response.headers));
-              res.end(Buffer.from(await response.arrayBuffer()));
-            } catch {
-              res.statusCode = 503;
-              res.setHeader("Content-Type", "application/json");
-              res.end(JSON.stringify({ error: "Email is unavailable. Please email support@vickand.com." }));
-            }
-          });
+            });
+          }
         },
         writeBundle() {
           const origins = new Map();
