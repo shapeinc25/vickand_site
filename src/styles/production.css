@@ -65,25 +65,20 @@ html:not(.js) .view {
   overflow: hidden;
   white-space: nowrap;
 }
-.form-notice,
 .form-status {
   font-family: var(--font-body, "Zilla Slab", serif);
   font-size: 16px;
   line-height: 1.45;
 }
-.form-notice {
-  align-self: stretch;
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-.soon-form-notice {
-  max-width: 440px;
-}
-.form-notice a,
+.soon-notify a,
+.ux-req-head a,
+.sup-head a,
 .reading-page a:not(.btn) {
   color: inherit;
   text-decoration: underline;
+}
+.soon-notify a {
+  font: 400 14px/1.45 var(--font-body);
 }
 .form-status {
   margin-top: 12px;

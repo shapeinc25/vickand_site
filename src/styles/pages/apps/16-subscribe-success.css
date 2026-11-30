@@ -84,50 +84,6 @@ body {
   }
 }
 
-/* Title swaps every 3 seconds between two lines (pure CSS): both lines share one grid cell and cross-fade with a small slide */
-.soon-notify {
-  display: grid;
-}
-.soon-notify > span {
-  grid-area: 1 / 1;
-}
-@keyframes soon-line {
-  0% {
-    opacity: 0;
-    translate: 0 10px;
-  }
-  8% {
-    opacity: 1;
-    translate: 0 0;
-  }
-  42% {
-    opacity: 1;
-    translate: 0 0;
-  }
-  50% {
-    opacity: 0;
-    translate: 0 -10px;
-  }
-  100% {
-    opacity: 0;
-    translate: 0 -10px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .soon-notify > span {
-    opacity: 0;
-    animation: soon-line 6s ease-in-out infinite;
-  }
-  .soon-notify > span:nth-child(2) {
-    animation-delay: 3s;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .soon-notify > span:nth-child(2) {
-    visibility: hidden;
-  }
-}
-
 /* Coming Soon appearing animation (same motion as Section 2) */
 @media (prefers-reduced-motion: no-preference) {
   .js-anim .soon-title {

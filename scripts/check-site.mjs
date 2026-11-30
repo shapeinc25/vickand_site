@@ -100,6 +100,10 @@ for (const page of pages) {
     assert($(element).find('[name="email"]').length === 1, "form must contain a named reply address");
     assert($(element).find('[name="website"]').length === 1, "form needs its spam honeypot");
   });
+  const localPath = (route) => (page.lang === "en" ? `/${route}/` : `/${page.lang}/${route}/`);
+  assert($(".sup-head a").attr("href") === localPath("privacy"), "support dialog needs a local privacy link");
+  if (page.kind === "ux")
+    assert($(".ux-req-head a").attr("href") === localPath("privacy"), "UX enquiry needs a local privacy link");
   if (page.kind === "apps") {
     assert($('#subscribe-form [type="email"][required]').length === 1, "release-news form needs a required email");
     assert(
@@ -107,8 +111,7 @@ for (const page of pages) {
       "missing consent version",
     );
     assert(!$('#subscribe-form input[type="checkbox"]').length, "release-news consent is given by submission");
-    const localPath = (route) => (page.lang === "en" ? `/${route}/` : `/${page.lang}/${route}/`);
-    const noticeRoutes = $("#subscribe-notice a")
+    const noticeRoutes = $("#soon-notify a")
       .map((_, n) => $(n).attr("href"))
       .get();
     assert(noticeRoutes.includes(localPath("privacy")), "subscribe notice must link to the local policy");
