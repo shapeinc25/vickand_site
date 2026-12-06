@@ -15,6 +15,11 @@ html[data-theme="dark"] {
   outline: 2px solid var(--c-focus);
   outline-offset: 4px;
 }
+@media (any-pointer: coarse) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
 a {
   text-underline-offset: 0.18em;
 }
