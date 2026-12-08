@@ -1,5 +1,4 @@
-const summary = document.getElementById("release-count-summary");
-const number = summary.querySelector("[data-release-count]");
+const number = document.querySelector("#release-count-summary [data-release-count]");
 const format = new Intl.NumberFormat(document.documentElement.lang);
 let displayed;
 
@@ -7,9 +6,7 @@ function show(count) {
   if (!Number.isSafeInteger(count) || count < 0) return;
   displayed = count;
   number.textContent = format.format(count);
-  summary.hidden = false;
-  document.querySelector(".soon-game-title").hidden = true;
-  summary.closest(".soon-front").setAttribute("aria-describedby", summary.id);
+  number.removeAttribute("aria-hidden");
 }
 
 window.addEventListener("vickand:release-count", ({ detail }) => {

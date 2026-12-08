@@ -51,11 +51,6 @@
   position: relative;
   perspective: 1100px;
 }
-.soon-game-title {
-  position: relative;
-  margin: 0;
-  font: 400 36px/42px var(--font-display);
-}
 .soon-count-summary {
   position: relative;
   margin: 0;
