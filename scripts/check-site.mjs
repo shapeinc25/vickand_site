@@ -113,7 +113,7 @@ for (const page of pages) {
       "missing consent version",
     );
     assert(!$('#subscribe-form input[type="checkbox"]').length, "release-news consent is given by submission");
-    assert(!$("#soon-notify a").length, "subscription intro must be plain text");
+    assert(!$(".soon-notify a, #soon-notify a").length, "subscription intro must be plain text");
     const daydraft = $("#daydraft .screen-image")
       .map((_, image) => $(image).attr("data-banner") || $(image).attr("src"))
       .get();

@@ -65,9 +65,45 @@
   font: 400 18px/28px var(--font-body);
 }
 .soon-notify {
+  display: grid;
   margin: 0;
   font: 400 22px/30px var(--font-display);
   color: var(--text-primary);
+}
+.soon-notify > span {
+  grid-area: 1 / 1;
+}
+.soon-notify > span + span {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .soon-notify > span {
+    animation: soon-line 6s ease-in-out infinite;
+  }
+  .soon-notify > span + span {
+    animation-delay: -3s;
+  }
+  .soon-left:focus-within .soon-notify > span {
+    animation: none;
+  }
+}
+@keyframes soon-line {
+  0%, 42% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  50%, 92% {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+  93% {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 .soon-form {
   display: flex;

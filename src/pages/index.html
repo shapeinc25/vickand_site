@@ -159,7 +159,8 @@
         <div class="soon-mock" hidden=""><p>[Mockup]</p></div>
         <div class="soon-left">
           <h2 class="soon-title" id="soon-title">Be the first to know</h2>
-          <p class="soon-notify" id="soon-notify">Get Vickand release news by email.</p>
+          <p class="soon-notify" aria-hidden="true"><span>Get notified when it's released.</span><span>Be an early tester. Shape what’s next.</span></p>
+          <span class="sr-only" id="soon-notify">Get Vickand release news by email.</span>
           <form class="soon-form" id="subscribe-form" novalidate="" aria-describedby="soon-notify" data-consent-version="{{releaseConsentVersion}}" data-turnstile-sitekey="{{turnstileSiteKey}}">
             <div class="input input-md"><label class="input-field"><input class="input-control" id="subscribe-email" aria-describedby="soon-notify subscribe-msg" type="email" placeholder="Email" aria-label="Email" autocomplete="email" name="email" required="" maxlength="254"></label><p class="input-message" id="subscribe-msg" role="status" hidden="">Enter a valid email address</p></div>
             <button class="btn btn-primary soon-submit form-submit" type="submit"><svg class="tick" viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M4.5 10.5l3.7 3.7 7.3-8" pathLength="1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="soon-btn-label">Subscribe</span></button>
