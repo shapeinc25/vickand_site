@@ -2,4 +2,3 @@ import { createReleaseSubscriptionHandler } from "../server/release-subscription
 
 const handle = createReleaseSubscriptionHandler();
 export const GET = handle;
-export const POST = handle;

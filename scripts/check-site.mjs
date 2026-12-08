@@ -102,8 +102,10 @@ for (const page of pages) {
   });
   const localPath = (route) => (page.lang === "en" ? `/${route}/` : `/${page.lang}/${route}/`);
   assert($(".sup-head a").attr("href") === localPath("privacy"), "support dialog needs a local privacy link");
-  if (page.kind === "ux")
+  if (page.kind === "ux") {
     assert($(".ux-req-head a").attr("href") === localPath("privacy"), "UX enquiry needs a local privacy link");
+    assert($('#ux-req-msg[minlength="100"]').length === 1, "UX enquiry needs the project description minimum");
+  }
   if (page.kind === "apps") {
     assert($('#subscribe-form [type="email"][required]').length === 1, "release-news form needs a required email");
     assert(
@@ -111,14 +113,7 @@ for (const page of pages) {
       "missing consent version",
     );
     assert(!$('#subscribe-form input[type="checkbox"]').length, "release-news consent is given by submission");
-    const noticeRoutes = $("#soon-notify a")
-      .map((_, n) => $(n).attr("href"))
-      .get();
-    assert(noticeRoutes.includes(localPath("privacy")), "subscribe notice must link to the local policy");
-    assert(
-      noticeRoutes.includes(localPath("email-preferences")),
-      "subscribe notice must link to local email preferences",
-    );
+    assert(!$("#soon-notify a").length, "subscription intro must be plain text");
     const daydraft = $("#daydraft .screen-image")
       .map((_, image) => $(image).attr("data-banner") || $(image).attr("src"))
       .get();

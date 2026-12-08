@@ -75,15 +75,11 @@ html:not(.js) .view {
   font-size: 16px;
   line-height: 1.45;
 }
-.soon-notify a,
 .ux-req-head a,
 .sup-head a,
 .reading-page a:not(.btn) {
   color: inherit;
   text-decoration: underline;
-}
-.soon-notify a {
-  font: 400 14px/1.45 var(--font-body);
 }
 .form-status {
   margin-top: 12px;
@@ -99,7 +95,7 @@ html:not(.js) .view {
 .form-status[data-error="true"] {
   color: #ab2800;
 }
-html[data-theme="dark"] .form-status[data-error="true"] {
+html[data-theme="dark"] :is(.form-status[data-error="true"], .ux-project-count[data-invalid="true"]) {
   color: #ffb095;
 }
 #subscribe-form {
@@ -109,8 +105,33 @@ html[data-theme="dark"] .form-status[data-error="true"] {
   position: static;
   white-space: normal;
 }
-#subscribe-form .form-status {
+#subscribe-form :is(.form-status, .soon-challenge) {
   flex: 0 0 100%;
+}
+#subscribe-form .soon-challenge:empty {
+  display: none;
+}
+#subscribe-form .soon-challenge {
+  width: 100%;
+}
+#ux-req-form .ux-req-f .input-field.is-area {
+  position: relative;
+  padding-bottom: 36px;
+}
+.ux-project-count {
+  position: absolute;
+  inset-inline-end: 16px;
+  bottom: 10px;
+  color: var(--text-secondary);
+  font: 500 14px/20px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.ux-project-count[data-invalid="true"] {
+  color: var(--c-error);
+}
+.soon-count-summary {
+  color: inherit;
 }
 #subscribe-form .soon-submit {
   gap: var(--control-label-gap);

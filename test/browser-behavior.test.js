@@ -5,7 +5,9 @@ import { JSDOM } from "jsdom";
 import legal from "../src/data/legal.json" with { type: "json" };
 
 const source = (file) => fs.readFileSync(new URL("../" + file, import.meta.url), "utf8");
-const apps = source("src/pages/index.html").replace("{{releaseConsentVersion}}", legal.releaseConsentVersion),
+const apps = source("src/pages/index.html")
+    .replace("{{releaseConsentVersion}}", legal.releaseConsentVersion)
+    .replace("{{turnstileSiteKey}}", ""),
   ux = source("src/pages/ux/index.html");
 const support = source("src/partials/components/support-dialog.html");
 function fixture(t, html = apps, url = "https://vickand.test/") {
@@ -77,8 +79,8 @@ test("pending form locks its fields and ignores a second submit; accepted delive
   await settle();
   assert.equal(form.querySelector("[name=email]").disabled, false);
   assert.equal(form.querySelector("[name=email]").value, "");
-  assert.equal(form.querySelector(".soon-btn-label").textContent, "Request sent");
-  assert.equal(form.querySelector("#subscribe-msg").textContent, "Thanks! We received your request.");
+  assert.equal(form.querySelector(".soon-btn-label").textContent, "Subscribed");
+  assert.equal(form.querySelector("#subscribe-msg").textContent, "Thanks! You’re subscribed.");
   assert.equal(form.querySelector("#subscribe-msg").hidden, false);
   assert.equal(form.querySelector("[name=email]").readOnly, true);
   assert.equal(form.classList.contains("is-done"), true);
@@ -184,7 +186,17 @@ test("UX request restores the reference error and confirmation states around the
   assert.equal(d.activeElement, project);
   assert.equal(project.getAttribute("aria-invalid"), "true");
   assert.equal(d.querySelector("#ux-req-msg-error").hidden, false);
-  project.value = "Please review the onboarding.";
+  const counter = form.querySelector(".ux-project-count");
+  project.value = "x".repeat(99);
+  project.dispatchEvent(new w.Event("input", { bubbles: true }));
+  assert.equal(counter.textContent, "99 / 100");
+  assert.equal(counter.dataset.invalid, "true");
+  submit(w, form);
+  assert.equal(sends, 0);
+  project.value += "x";
+  project.dispatchEvent(new w.Event("input", { bubbles: true }));
+  assert.equal(counter.textContent, "100 / 100");
+  assert.equal(counter.dataset.invalid, "false");
   // The product link may be left blank.
   submit(w, form);
   assert.equal(message.hidden, true);

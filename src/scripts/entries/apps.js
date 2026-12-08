@@ -18,7 +18,8 @@ import "../apps/soon-reveal.js";
 import "../apps/counter-card/index.js";
 import "../apps/statement.js";
 import "../apps/hero-carousel.js";
+import { loadSubscriberCount } from "../apps/subscription-count.js";
 import { loadNearViewport } from "../common/near-viewport.js";
 
-loadNearViewport(document.getElementById("coming-soon"), () => import("../apps/subscription-count.js"), "320px");
+loadNearViewport(document.getElementById("coming-soon"), loadSubscriberCount, "320px");
 loadNearViewport(document.getElementById("story"), () => import("../apps/story.js"), "480px");

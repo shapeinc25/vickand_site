@@ -1,5 +1,71 @@
 const t = (value) => window.__t(value);
 
+let turnstileScript;
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  turnstileScript ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const fail = () => {
+      clearTimeout(timeout);
+      script.remove();
+      reject(new Error("Turnstile did not load"));
+    };
+    const timeout = setTimeout(fail, 12000);
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.addEventListener(
+      "load",
+      () => {
+        if (!window.turnstile) return fail();
+        clearTimeout(timeout);
+        resolve(window.turnstile);
+      },
+      { once: true },
+    );
+    script.addEventListener("error", fail, { once: true });
+    document.head.appendChild(script);
+  }).catch((error) => {
+    turnstileScript = undefined;
+    throw error;
+  });
+  return turnstileScript;
+}
+
+async function releaseToken(form) {
+  const sitekey = form.dataset.turnstileSitekey;
+  if (!sitekey) return "";
+  const turnstile = await loadTurnstile();
+  const container = form.querySelector(".soon-challenge");
+  let widget, timeout;
+  try {
+    return await new Promise((resolve, reject) => {
+      const fail = () => {
+        reject(new Error("Turnstile verification failed"));
+        return true;
+      };
+      timeout = setTimeout(fail, 120000);
+      widget = turnstile.render(container, {
+        sitekey,
+        action: "release_subscribe",
+        execution: "execute",
+        appearance: "interaction-only",
+        size: form.getBoundingClientRect().width < 300 ? "compact" : "flexible",
+        language: document.documentElement.lang,
+        theme: "light",
+        "response-field": false,
+        callback: resolve,
+        "error-callback": fail,
+        "expired-callback": fail,
+        "timeout-callback": fail,
+      });
+      turnstile.execute(widget);
+    });
+  } finally {
+    clearTimeout(timeout);
+    if (widget !== undefined) turnstile.remove(widget);
+  }
+}
+
 function wireSelect(prefix) {
   const button = document.getElementById(prefix),
     list = document.getElementById(prefix === "sup-issue" ? "sup-list" : "ux-req-list"),
@@ -181,15 +247,25 @@ function configureForm(form, kind) {
   const waitlistEmail = kind === "waitlist" ? form.querySelector('input[type="email"]') : null;
   const waitlistBox = waitlistEmail?.closest(".input");
   const waitlistMessage = waitlistBox?.querySelector(".input-message");
+  const project = form.querySelector("#ux-req-msg");
+  const projectCounter = form.querySelector(".ux-project-count");
+  const projectIsShort = () => project.value.trim().length < project.minLength;
+  const refreshProjectCount = (showEmptyError = false) => {
+    const length = project.value.trim().length;
+    const tooLong = length > project.maxLength;
+    projectCounter.textContent = `${length} / ${tooLong ? project.maxLength : project.minLength}`;
+    projectCounter.dataset.invalid = String(tooLong || ((length > 0 || showEmptyError) && projectIsShort()));
+  };
+  if (project) refreshProjectCount();
   let resetTimer;
   let buttonWidthAnimation;
-  const setWaitlistDone = (done, confirmationRequired = false) => {
+  const setWaitlistDone = (done) => {
     const tick = submit.querySelector(".tick");
     const animateWidth =
       !window.__reduced && typeof submit.animate === "function" && getComputedStyle(form).flexDirection !== "column";
     const previousWidth = animateWidth ? submit.getBoundingClientRect().width : 0;
     buttonWidthAnimation?.cancel();
-    label.textContent = done ? t("Request sent") : original;
+    label.textContent = done ? t("Subscribed") : original;
     if (animateWidth) {
       // Measure the destination at its final icon width, then let the authored tick transition play.
       tick.style.width = done ? "20px" : "0px";
@@ -210,10 +286,7 @@ function configureForm(form, kind) {
     form.classList.toggle("is-done", done);
     waitlistEmail.readOnly = done;
     waitlistBox.classList.toggle("is-success", done);
-    const waitlistSuccess = confirmationRequired
-      ? "Check your email to confirm your subscription."
-      : "Thanks! We received your request.";
-    waitlistMessage.textContent = t(done ? waitlistSuccess : "Enter a valid email address");
+    waitlistMessage.textContent = t(done ? "Thanks! You’re subscribed." : "Enter a valid email address");
     waitlistMessage.hidden = !done;
     if (done) submit.setAttribute("aria-disabled", "true");
     else submit.removeAttribute("aria-disabled");
@@ -263,6 +336,7 @@ function configureForm(form, kind) {
   };
   form.addEventListener("reset", () => {
     form.querySelectorAll("[aria-invalid]").forEach((field) => setFieldError(field, false));
+    if (project) queueMicrotask(() => refreshProjectCount());
     form.classList.remove("is-shake");
     setStatus("");
     if (supportModal) {
@@ -283,6 +357,7 @@ function configureForm(form, kind) {
   form.addEventListener("input", (event) => {
     if (waitlistEmail) resetWaitlist();
     setFieldError(event.target, false);
+    if (project && event.target === project) refreshProjectCount();
   });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -294,11 +369,14 @@ function configureForm(form, kind) {
           ? field.checked
           : field.type === "email"
             ? field.validity.valid && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(field.value.trim())
-            : Boolean(field.value.trim());
+            : field === project
+              ? !projectIsShort() && field.value.trim().length <= project.maxLength
+              : Boolean(field.value.trim());
       const target = setFieldError(field, !valid);
       if (!valid) firstInvalid ||= target;
     });
     if (firstInvalid) {
+      if (project) refreshProjectCount(projectIsShort());
       setStatus("");
       if (!window.__reduced) {
         form.classList.remove("is-shake");
@@ -338,16 +416,30 @@ function configureForm(form, kind) {
     form.setAttribute("aria-busy", "true");
     if (label && !waitlistEmail) label.textContent = t("Sending…");
     setStatus("");
-    const controller = new AbortController(),
-      timeout = setTimeout(() => controller.abort(), 20000);
+    let timeout;
     try {
+      let requestBody = body;
+      if (waitlistEmail && form.dataset.turnstileSitekey) {
+        setStatus(t("Checking for bots…"));
+        const token = await releaseToken(form).catch(() => {
+          throw new Error(t("Bot check failed. Please try again."));
+        });
+        requestBody = JSON.stringify({ ...payload, turnstileToken: token });
+        setStatus("");
+      }
+      const controller = new AbortController();
+      timeout = setTimeout(() => controller.abort(), 20000);
       const response = await fetch("/api/forms", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Idempotency-Key": requestId },
-        body,
+        body: requestBody,
         signal: controller.signal,
       });
       const result = await response.json().catch(() => ({}));
+      if (waitlistEmail && result.error === "challenge") throw new Error(t("Bot check failed. Please try again."));
+      if (waitlistEmail && result.error === "opted-out")
+        throw new Error(t("This address has opted out. Contact support to subscribe again."));
+      if (waitlistEmail && !response.ok) throw new Error(t("We couldn’t subscribe you. Please try again."));
       if (!response.ok || result.ok !== true)
         throw new Error(
           response.status === 400
@@ -359,7 +451,8 @@ function configureForm(form, kind) {
       requestId = "";
       form.reset();
       if (waitlistEmail) {
-        setWaitlistDone(true, result.confirmationRequired === true);
+        setWaitlistDone(true);
+        window.dispatchEvent(new CustomEvent("vickand:release-count", { detail: result }));
         resetTimer = setTimeout(resetWaitlist, 10000);
       } else {
         setMessageDone(true);

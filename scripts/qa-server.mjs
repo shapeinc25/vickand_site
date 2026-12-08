@@ -5,22 +5,53 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createFormsHandler } from "../server/forms.js";
+import { createReleaseSubscriptionHandler } from "../server/release-subscription.js";
 const root = path.resolve(fileURLToPath(new URL("../dist/", import.meta.url)));
 const port = Number(process.env.VICKAND_QA_PORT || 4179);
 let scenario = "success";
 const receipts = [];
+const subscribers = new Map();
 const env = {
   SITE_URL: `http://127.0.0.1:${port}/`,
   RESEND_API_KEY: "qa-mock-only",
   RESEND_FROM_EMAIL: "QA <qa@example.invalid>",
   CONTACT_TO_EMAIL: "qa@example.invalid",
   RESEND_CONTACT_TEMPLATE_ID: "qa-contact",
-  RESEND_WAITLIST_TEMPLATE_ID: "qa-waitlist",
+  RESEND_RECEIVING_API_KEY: "qa-contacts",
+  RESEND_RELEASE_SEGMENT_ID: "qa-release-segment",
+  TURNSTILE_SECRET: "qa-turnstile",
+};
+const contacts = {
+  async get({ email }) {
+    const data = subscribers.get(email);
+    return data ? { data } : { error: { statusCode: 404 } };
+  },
+  async create({ email, unsubscribed }) {
+    if (scenario !== "success") return { error: { statusCode: 503 } };
+    const data = { id: `qa-contact-${subscribers.size}`, unsubscribed };
+    subscribers.set(email, data);
+    return { data };
+  },
+  async list() {
+    return { data: { data: [...subscribers.values()], has_more: false } };
+  },
+  segments: {
+    async list() {
+      return { data: { data: [{ id: env.RESEND_RELEASE_SEGMENT_ID }], has_more: false } };
+    },
+  },
 };
 const handler = createFormsHandler({
   env,
   logger: { info() {}, error() {} },
+  verifyFetch: async (_url, { body }) =>
+    Response.json({
+      success: body.get("response") === "qa-challenge-token",
+      action: "release_subscribe",
+      hostname: "127.0.0.1",
+    }),
   client: () => ({
+    contacts,
     emails: {
       async send(message, options) {
         receipts.push({
@@ -35,6 +66,7 @@ const handler = createFormsHandler({
     },
   }),
 });
+const countHandler = createReleaseSubscriptionHandler({ env, client: () => ({ contacts }) });
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -56,6 +88,12 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/__qa/status") {
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify({ scenario, receipts }));
+      return;
+    }
+    if (url.pathname === "/api/release-subscription") {
+      const response = await countHandler(new Request(url, { method: req.method }));
+      res.writeHead(response.status, Object.fromEntries(response.headers));
+      res.end(await response.text());
       return;
     }
     if (url.pathname === "/__qa/scenario" && req.method === "POST") {

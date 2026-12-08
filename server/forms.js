@@ -1,15 +1,9 @@
 import { createHash } from "node:crypto";
 import { Resend } from "resend";
-import { sendReleaseConfirmation } from "./release-subscription.js";
+import { subscribeToReleases, verifyReleaseChallenge } from "./release-subscription.js";
 import legal from "../src/data/legal.json" with { type: "json" };
 
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
-const CONSENT_VERSIONS = new Set([
-  "launch-2026-11-27",
-  "launch-submit-2026-11-27",
-  "launch-submit-2026-11-30",
-  legal.releaseConsentVersion,
-]);
 const SUPPORT_ISSUES = new Set(["Bug report", "Feedback", "Other", "Email preferences", "Privacy request"]);
 const LOCALES = new Set(["en", "ru", "uk"]);
 const HELP = new Set([
@@ -40,7 +34,12 @@ const escape = (value) =>
       })[char],
   );
 
-export function createFormsHandler({ env = process.env, client = (key) => new Resend(key), logger = console } = {}) {
+export function createFormsHandler({
+  env = process.env,
+  client = (key) => new Resend(key),
+  logger = console,
+  verifyFetch = fetch,
+} = {}) {
   return async function handle(request) {
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
     const origin = request.headers.get("origin");
@@ -91,7 +90,7 @@ export function createFormsHandler({ env = process.env, client = (key) => new Re
         message = field("message", 1800);
       if (!name || /[\r\n]/.test(name) || !HELP.has(help))
         return json({ error: "Enter your name and choose what you need help with." }, 400);
-      if (!message) return json({ error: "Describe your project in up to 1800 characters." }, 400);
+      if (message.length < 100) return json({ error: "Describe your project in 100 to 1800 characters." }, 400);
       if (body.link !== undefined && (typeof body.link !== "string" || body.link.trim().length > 1000))
         return json({ error: "Please shorten your product link." }, 400);
       if (link) {
@@ -110,25 +109,37 @@ export function createFormsHandler({ env = process.env, client = (key) => new Re
       };
       templateId = env.RESEND_CONTACT_TEMPLATE_ID;
     } else if (kind === "waitlist") {
-      if (body.launchConsent !== true || !CONSENT_VERSIONS.has(body.consentVersion) || !LOCALES.has(body.locale))
+      if (
+        body.launchConsent !== true ||
+        body.consentVersion !== legal.releaseConsentVersion ||
+        !LOCALES.has(body.locale)
+      )
         return json({ error: "Please explicitly request release news using the current form." }, 400);
-      if (env.RELEASE_SIGNUP_SECRET && env.RESEND_RELEASE_SEGMENT_ID && env.RESEND_RECEIVING_API_KEY) {
-        try {
-          const sent = await sendReleaseConfirmation({
-            email,
-            locale: body.locale,
-            version: body.consentVersion,
-            env,
-            client,
-          });
-          if (sent) return json({ ok: true, confirmationRequired: true });
-        } catch {
-          logger.error("Release confirmation email service could not be reached");
-        }
-        return json({ error: "Your request could not be sent. Please try again shortly." }, 503);
+      if (
+        !env.TURNSTILE_SECRET ||
+        !env.RESEND_RELEASE_SEGMENT_ID ||
+        !env.RESEND_RECEIVING_API_KEY ||
+        !env.RESEND_API_KEY ||
+        !env.RESEND_FROM_EMAIL
+      )
+        return json({ error: "unavailable" }, 503);
+      try {
+        if (!(await verifyReleaseChallenge(body.turnstileToken, env, verifyFetch)))
+          return json({ error: "challenge" }, 403);
+        const result = await subscribeToReleases({
+          email,
+          locale: body.locale,
+          version: body.consentVersion,
+          env,
+          client,
+          logger,
+        });
+        if (result.status === "withdrawn") return json({ error: "opted-out" }, 409);
+        return json({ ok: true, count: result.count, added: result.added });
+      } catch {
+        logger.error("Release signup service could not be reached");
+        return json({ error: "unavailable" }, 503);
       }
-      variables = { SENDER_EMAIL: email };
-      templateId = env.RESEND_WAITLIST_TEMPLATE_ID;
     } else return json({ error: "Unknown form." }, 400);
     variables = Object.fromEntries(Object.entries(variables).map(([key, value]) => [key, escape(value)]));
     if (Object.values(variables).some((value) => value.length > 2000))
@@ -151,18 +162,7 @@ export function createFormsHandler({ env = process.env, client = (key) => new Re
           tags: [
             { name: "source", value: `website-${kind}` },
             ...(LOCALES.has(body.locale) ? [{ name: "language", value: body.locale }] : []),
-            ...(kind === "waitlist" ? [{ name: "consent_version", value: body.consentVersion }] : []),
           ],
-          ...(kind === "waitlist"
-            ? {
-                headers: {
-                  "X-Vickand-Consent-Version": body.consentVersion,
-                  "X-Vickand-Consent-Purpose": "new app and game release news",
-                  "X-Vickand-Consent-Choice": "explicit opt-in",
-                  "X-Vickand-Consent-Language": body.locale,
-                },
-              }
-            : {}),
         },
         { idempotencyKey: `website/${kind}/${requestId}/${fingerprint}` },
       );

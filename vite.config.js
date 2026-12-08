@@ -9,8 +9,9 @@ import { createReleaseSubscriptionHandler } from "./server/release-subscription.
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 export default defineConfig(({ mode, command }) => {
-  const generated = generatePages(root, { development: command === "serve" });
   const environment = { ...process.env, ...loadEnv(mode, root, "") };
+  const pageOptions = { development: command === "serve", turnstileSiteKey: environment.VITE_TURNSTILE_SITE_KEY };
+  const generated = generatePages(root, pageOptions);
   return {
     root: path.join(root, command === "serve" ? ".generated/dev" : ".generated/pages"),
     publicDir: path.join(root, "public"),
@@ -26,7 +27,7 @@ export default defineConfig(({ mode, command }) => {
           server.watcher.add(watched);
           server.watcher.on("change", (file) => {
             if (watched.some((p) => file.startsWith(p))) {
-              generatePages(root, { development: true });
+              generatePages(root, pageOptions);
               server.ws.send({ type: "full-reload" });
             }
           });

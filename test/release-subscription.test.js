@@ -4,36 +4,42 @@ import { createFormsHandler } from "../server/forms.js";
 import { createReleaseSubscriptionHandler } from "../server/release-subscription.js";
 import legal from "../src/data/legal.json" with { type: "json" };
 
-const email = "new-subscriber@example.invalid";
+const address = "new-subscriber@example.invalid";
+const base = "https://vickand.com";
 const env = {
-  SITE_URL: "https://vickand.com/",
+  SITE_URL: base,
   RESEND_API_KEY: "test-sending-key",
   RESEND_FROM_EMAIL: "Vickand <notifications@vickand.com>",
   RESEND_RECEIVING_API_KEY: "test-contacts-key",
   RESEND_RELEASE_SEGMENT_ID: "release-segment",
-  RELEASE_SIGNUP_SECRET: "ab".repeat(32),
+  TURNSTILE_SECRET: "test-secret",
 };
-const request = (token) =>
-  new Request("https://vickand.com/api/release-subscription", {
-    ...(token === undefined
-      ? {}
-      : {
-          method: "POST",
-          body: JSON.stringify({ token }),
-          headers: { "Content-Type": "application/json" },
-        }),
+const statusRequest = () => new Request(base + "/api/release-subscription");
+const formRequest = (overrides = {}) =>
+  new Request(base + "/api/forms", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": "test-releases-01" },
+    body: JSON.stringify({
+      kind: "waitlist",
+      email: address,
+      locale: "ru",
+      launchConsent: true,
+      consentVersion: legal.releaseConsentVersion,
+      turnstileToken: "test-token",
+      ...overrides,
+    }),
   });
 
-test("confirmation adds one active address across requests and existing withdrawals stay respected", async () => {
-  const messages = [];
-  const audience = new Map();
+test("direct signup verifies the challenge, returns the updated count and sends one welcome email", async () => {
+  const messages = [],
+    redeemed = new Set(),
+    audience = new Map(),
+    membership = new Map();
   const client = (key) => {
     if (key === env.RESEND_API_KEY) {
       return {
         emails: {
           async send(message, options) {
-            if (messages.some((entry) => entry.options.idempotencyKey === options.idempotencyKey))
-              return { error: { name: "invalid_idempotent_request" } };
             messages.push({ message, options });
             return { data: { id: "mail" } };
           },
@@ -43,71 +49,102 @@ test("confirmation adds one active address across requests and existing withdraw
     assert.equal(key, env.RESEND_RECEIVING_API_KEY);
     return {
       contacts: {
-        async get({ email: address }) {
-          const data = audience.get(address);
+        async get({ email }) {
+          const data = audience.get(email);
           return data ? { data } : { error: { statusCode: 404 } };
         },
-        async create({ email: address, segments, unsubscribed }) {
-          assert.deepEqual(segments, [{ id: env.RESEND_RELEASE_SEGMENT_ID }]);
-          const data = { id: "one", email: address, unsubscribed };
-          audience.set(address, data);
+        async create({ email, segments, unsubscribed }) {
+          const data = { id: `contact-${audience.size}`, email, unsubscribed };
+          audience.set(email, data);
+          membership.set(data.id, segments);
           return { data };
         },
         segments: {
-          async add({ segmentId }) {
-            assert.equal(segmentId, env.RESEND_RELEASE_SEGMENT_ID);
-            return { data: { id: "one" } };
+          async list({ contactId }) {
+            return { data: { data: membership.get(contactId) || [], has_more: false } };
+          },
+          async add({ contactId, segmentId }) {
+            membership.set(contactId, [{ id: segmentId }]);
+            return { data: { id: contactId } };
           },
         },
         async list({ segmentId }) {
           assert.equal(segmentId, env.RESEND_RELEASE_SEGMENT_ID);
-          return { data: { data: [...audience.values()], has_more: false } };
+          return {
+            data: {
+              data: [...audience.values()].filter(({ id }) =>
+                membership.get(id)?.some((segment) => segment.id === segmentId),
+              ),
+              has_more: false,
+            },
+          };
         },
       },
     };
   };
-  const formHandler = createFormsHandler({ env, client });
-  const submit = () =>
-    formHandler(
-      new Request("https://vickand.com/api/forms", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": "test-releases-01" },
-        body: JSON.stringify({
-          kind: "waitlist",
-          email,
-          locale: "ru",
-          launchConsent: true,
-          consentVersion: legal.releaseConsentVersion,
-        }),
-      }),
-    );
-  assert.deepEqual(await (await submit()).json(), { ok: true, confirmationRequired: true });
-  assert.deepEqual(await (await submit()).json(), { ok: true, confirmationRequired: true });
-  assert.equal(messages.length, 1);
-  assert.deepEqual(messages[0].message.to, [email]);
-  const link = new URL(messages[0].message.text.split("\n").at(-1));
-  assert.equal(link.pathname, "/ru/email-preferences/");
-  assert.equal(link.search, "");
-  assert.ok(!link.href.includes(email));
-  const token = link.hash.replace("#confirm-release=", "");
-
-  const handler = createReleaseSubscriptionHandler({ env, client });
-  assert.deepEqual(await (await handler(request())).json(), { count: 0 });
+  const verifyFetch = async (url, { method, body }) => {
+    assert.equal(url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
+    assert.equal(method, "POST");
+    assert.equal(body.get("secret"), env.TURNSTILE_SECRET);
+    const token = body.get("response");
+    const success = !redeemed.has(token);
+    redeemed.add(token);
+    return Response.json({
+      success,
+      action: token === "wrong-action" ? "contact" : "release_subscribe",
+      hostname: token === "wrong-host" ? "example.invalid" : "vickand.com",
+    });
+  };
+  const formHandler = createFormsHandler({ env, client, verifyFetch });
+  const countHandler = createReleaseSubscriptionHandler({ env, client });
+  assert.deepEqual(await (await countHandler(statusRequest())).json(), { count: 0 });
+  for (const token of ["", "wrong-action", "wrong-host"]) {
+    assert.equal((await formHandler(formRequest({ turnstileToken: token }))).status, 403);
+  }
+  assert.equal((await formHandler(formRequest({ launchConsent: false }))).status, 400);
+  assert.equal((await formHandler(formRequest({ consentVersion: "old" }))).status, 400);
   assert.equal(audience.size, 0);
-  assert.equal((await handler(request("bad" + token))).status, 400);
-  assert.deepEqual(await (await handler(request(token))).json(), { status: "confirmed" });
-  assert.deepEqual(await (await handler(request(token))).json(), { status: "confirmed" });
+  assert.equal(messages.length, 0);
 
-  const later = createReleaseSubscriptionHandler({ env, client, now: () => Date.now() + 25 * 3600_000 });
-  const response = await later(request());
-  assert.deepEqual(await response.json(), { count: 1 });
-  assert.match(response.headers.get("vercel-cdn-cache-control"), /s-maxage=60/);
-  assert.equal((await later(request(token))).status, 400);
+  const first = await formHandler(formRequest());
+  assert.deepEqual(await first.json(), { ok: true, count: 1, added: true });
+  assert.equal(first.headers.get("cache-control"), "no-store");
+  assert.equal((await formHandler(formRequest())).status, 403);
+  assert.deepEqual(await (await formHandler(formRequest({ turnstileToken: "fresh-token" }))).json(), {
+    ok: true,
+    count: 1,
+    added: false,
+  });
+  assert.equal(messages.length, 1);
+  const { message, options } = messages[0];
+  assert.deepEqual(message.to, [address]);
+  assert.match(message.subject, /Спасибо за подписку/);
+  assert.match(message.html, /icon-192\.png/);
+  assert.match(message.html, /\/ru\/privacy\//);
+  assert.match(message.html, /\/ru\/email-preferences\//);
+  assert.match(message.text, /отписаться в любое время/);
+  assert.doesNotMatch(message.text, /confirm-release/);
+  assert.ok(
+    message.tags.some(({ name, value }) => name === "consent_version" && value === legal.releaseConsentVersion),
+  );
+  assert.equal(options.idempotencyKey, "release-welcome/contact-0");
 
-  audience.get(email).unsubscribed = true;
-  assert.deepEqual(await (await handler(request())).json(), { count: 0 });
-  assert.deepEqual(await (await handler(request(token))).json(), { status: "withdrawn" });
-  assert.equal(audience.size, 1);
+  const other = "existing@example.invalid";
+  audience.set(other, { id: "existing", email: other, unsubscribed: false });
+  assert.deepEqual(await (await formHandler(formRequest({ email: other, turnstileToken: "other-token" }))).json(), {
+    ok: true,
+    count: 2,
+    added: true,
+  });
+  assert.equal(messages.length, 2);
+
+  audience.get(address).unsubscribed = true;
+  const withdrawn = await formHandler(formRequest({ turnstileToken: "withdrawn-token" }));
+  assert.equal(withdrawn.status, 409);
+  assert.deepEqual(await withdrawn.json(), { error: "opted-out" });
+  assert.equal(messages.length, 2);
+  assert.deepEqual(await (await countHandler(statusRequest())).json(), { count: 1 });
+  assert.equal((await countHandler(new Request(statusRequest(), { method: "POST" }))).status, 405);
 });
 
 test("public count traverses segment pages and does not expose contact records", async () => {
@@ -127,12 +164,14 @@ test("public count traverses segment pages and does not expose contact records",
         }
       : {
           data: [
-            { id: "a", email, unsubscribed: false },
+            { id: "a", email: address, unsubscribed: false },
             { id: "b", unsubscribed: false },
           ],
           has_more: true,
         },
   }));
-  assert.deepEqual(await (await handler(request())).json(), { count: 2 });
-  assert.equal((await makeHandler(async () => ({ error: { statusCode: 503 } }))(request())).status, 503);
+  const response = await handler(statusRequest());
+  assert.deepEqual(await response.json(), { count: 2 });
+  assert.match(response.headers.get("vercel-cdn-cache-control"), /s-maxage=60/);
+  assert.equal((await makeHandler(async () => ({ error: { statusCode: 503 } }))(statusRequest())).status, 503);
 });
