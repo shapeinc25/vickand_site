@@ -103,7 +103,7 @@ for (const page of pages) {
   const localPath = (route) => (page.lang === "en" ? `/${route}/` : `/${page.lang}/${route}/`);
   assert($(".sup-head a").attr("href") === localPath("privacy"), "support dialog needs a local privacy link");
   if (page.kind === "ux") {
-    assert($(".ux-req-head a").attr("href") === localPath("privacy"), "UX enquiry needs a local privacy link");
+    assert(!$(`.ux-req-head a[href="${localPath("privacy")}"]`).length, "UX enquiry intro must omit the privacy link");
     assert($('#ux-req-msg[minlength="100"]').length === 1, "UX enquiry needs the project description minimum");
   }
   if (page.kind === "apps") {

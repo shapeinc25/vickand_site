@@ -75,7 +75,6 @@ html:not(.js) .view {
   font-size: 16px;
   line-height: 1.45;
 }
-.ux-req-head a,
 .sup-head a,
 .reading-page a:not(.btn) {
   color: inherit;
