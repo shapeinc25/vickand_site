@@ -88,11 +88,13 @@
   }
 }
 @keyframes soon-line {
-  0%, 42% {
+  0%,
+  42% {
     opacity: 1;
     translate: 0 0;
   }
-  50%, 92% {
+  50%,
+  92% {
     opacity: 0;
     translate: 0 -10px;
   }
