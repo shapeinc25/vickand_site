@@ -711,6 +711,10 @@
   font: 400 18px/28px var(--font-body);
   color: var(--text-secondary);
 }
+/* dots of the other product types stay out of the row */
+.ux-cmp-dots button[hidden] {
+  display: none;
+}
 /* product-type tabs: pick whose before/after showcases the slider shows */
 .ux-cmp-tabs {
   display: flex;
