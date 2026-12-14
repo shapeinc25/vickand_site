@@ -38,6 +38,9 @@
   left: 50%;
   bottom: 16px;
   translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  white-space: nowrap;
   z-index: 2;
   --btn-fg: var(--soon-fg, var(--pill-fg));
   --btn-bg: color-mix(in srgb, var(--btn-fg) 16%, transparent);
