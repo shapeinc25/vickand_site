@@ -711,6 +711,70 @@
   font: 400 18px/28px var(--font-body);
   color: var(--text-secondary);
 }
+/* dots of the other product types stay out of the row */
+.ux-cmp-dots button[hidden] {
+  display: none;
+}
+/* product-type tabs: pick whose before/after showcases the slider shows */
+.ux-cmp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  margin-top: -16px;
+  border-radius: 100px;
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+  max-width: calc(100% - 48px);
+  box-sizing: border-box;
+}
+.ux-cmp-tabs button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 100px;
+  background: transparent;
+  color: var(--text-primary);
+  font: 500 16px/24px var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+@media (hover: hover) {
+  .ux-cmp-tabs button:not(.is-on):hover {
+    background: var(--surface-default);
+  }
+}
+.ux-cmp-tabs button.is-on {
+  background: var(--text-primary);
+  color: var(--surface-raised);
+  cursor: default;
+}
+.ux-cmp-tabs button:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .ux-cmp-tabs {
+    flex-wrap: nowrap;
+    width: calc(100% - 32px);
+    max-width: none;
+    border-radius: 24px;
+  }
+  .ux-cmp-tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 20px;
+    font-size: 14px;
+    line-height: 18px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
 .ux-cmp-row {
   width: 100%;
   max-width: 1440px;

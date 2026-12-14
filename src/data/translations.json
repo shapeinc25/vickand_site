@@ -202,7 +202,17 @@
     "Building software is easier than ever.": "Создавать софт сегодня проще, чем когда-либо.",
     "App Store, Google Play, website, or prototype": "App Store, Google Play, сайт или прототип",
     "Tell us what happened": "Расскажите, что случилось",
-    "What have you built? What would you like to improve?": "Что вы создали? Что хотели бы улучшить?"
+    "What have you built? What would you like to improve?": "Что вы создали? Что хотели бы улучшить?",
+    "Family planner": "Семейный планер",
+    "Puzzle game": "Головоломка",
+    "Arcade game": "Аркада",
+    "Product type": "Тип продукта",
+    "Shop": "Магазин",
+    "Trophies": "Трофеи",
+    "Gameplay": "Геймплей",
+    "Architecture": "Архитектура",
+    "Profile": "Профиль",
+    "Shape Mania update 2.1 is coming soon: 1v1 online duels, collections and skins, and a whole new look": "Скоро обновление Shape Mania 2.1: онлайн-дуэли 1 на 1, коллекции и скины, совсем новый вид"
   },
   "uk": {
     "-Select option-": "-Оберіть варіант-",
@@ -406,6 +416,16 @@
     "Building software is easier than ever.": "Створювати софт сьогодні простіше, ніж будь-коли.",
     "App Store, Google Play, website, or prototype": "App Store, Google Play, сайт або прототип",
     "Tell us what happened": "Розкажіть, що сталося",
-    "What have you built? What would you like to improve?": "Що ви створили? Що хотіли б покращити?"
+    "What have you built? What would you like to improve?": "Що ви створили? Що хотіли б покращити?",
+    "Family planner": "Сімейний планер",
+    "Puzzle game": "Головоломка",
+    "Arcade game": "Аркада",
+    "Product type": "Тип продукту",
+    "Shop": "Крамниця",
+    "Trophies": "Трофеї",
+    "Gameplay": "Геймплей",
+    "Architecture": "Архітектура",
+    "Profile": "Профіль",
+    "Shape Mania update 2.1 is coming soon: 1v1 online duels, collections and skins, and a whole new look": "Незабаром оновлення Shape Mania 2.1: онлайн-дуелі 1 на 1, колекції та скіни, зовсім новий вигляд"
   }
 }
