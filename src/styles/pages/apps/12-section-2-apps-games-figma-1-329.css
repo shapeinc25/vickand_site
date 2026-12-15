@@ -121,15 +121,15 @@
 .update-chip > span:not(.update-chip-tag) {
   white-space: nowrap;
 }
-.update-chip-short {
-  display: none;
+.update-chip-tag {
+  white-space: nowrap;
 }
 @media (max-width: 560px) {
+  .update-chip {
+    padding-right: 4px;
+  }
   .update-chip-long {
     display: none;
-  }
-  .update-chip-short {
-    display: inline;
   }
 }
 .update-chip:focus-visible {
