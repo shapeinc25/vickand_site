@@ -188,3 +188,42 @@ html[lang="uk"] .soon-mock img.l-uk {
     letter-spacing: -0.48px;
   }
 }
+.soon-mock-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
+.soon-mock-link img {
+  transition: transform 0.4s ease;
+}
+.soon-mock-cta {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #f7c948;
+  color: #1f1c1c;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+}
+.soon-mock-cta svg {
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .soon-mock-link:hover img {
+    transform: scale(1.02);
+  }
+}
+.soon-mock-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .soon-mock-link img {
+    transition: none;
+  }
+}
