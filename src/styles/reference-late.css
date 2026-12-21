@@ -203,20 +203,21 @@ html[lang="uk"] .soon-mock img.l-uk {
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
-  white-space: nowrap;
-  background: #f7c948;
-  color: #1f1c1c;
-  font-weight: 600;
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
-}
-.soon-mock-cta svg {
-  width: 16px;
-  height: 16px;
 }
 @media (hover: hover) {
   .soon-mock-link:hover img {
     transform: scale(1.02);
   }
+  .soon-mock-link:hover .soon-mock-cta {
+    background: #e4e8f9;
+    border-color: #5572da;
+    color: #3d529d;
+  }
+}
+.soon-mock-link:active .soon-mock-cta {
+  background: #cfd8f5;
+  border-color: #3d529d;
+  color: #2e3e76;
 }
 .soon-mock-link:focus-visible {
   outline: 2px solid var(--text-primary);
