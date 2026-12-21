@@ -5,9 +5,6 @@
   align-items: center;
   gap: 12px;
 }
-#shapemania .product-more {
-  gap: 4px;
-}
 .js-anim [data-reveal] .product-more {
   opacity: 0;
   transition: opacity 600ms ease;
