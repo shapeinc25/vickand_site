@@ -1,3 +1,4 @@
+import { screenDimensions } from "./screen-dimensions.js";
 import translations from "../../data/translations.json";
 import additions from "../../data/interface-copy.json";
 import sentences from "../../data/sentences.json";
@@ -31,16 +32,17 @@ window.__setScreen = (element, value) => {
     image.alt = "";
     image.loading = "lazy";
     image.decoding = "async";
-    image.width = 624;
-    image.height = 1362;
     element.appendChild(image);
   }
   const next = window.__asset(value);
   if (image.getAttribute("src") !== next) image.src = next;
   const key = sourceKeys.get(value) || String(value).replace(/^assets\//, "");
+  const { width, height, mobile } = screenDimensions(key);
+  image.width = width;
+  image.height = height;
   const small = urls[key.replace("shots/", "shots/responsive/")];
   if (small) {
-    image.srcset = `${small} 360w, ${next} 624w`;
+    image.srcset = `${small} ${mobile}w, ${next} ${width}w`;
     image.sizes = "(max-width:760px) 240px, 280px";
   } else image.removeAttribute("srcset");
   element.style.removeProperty("--banner");

@@ -1,3 +1,4 @@
+import { screenDimensions } from "../src/scripts/common/screen-dimensions.js";
 import fs from "node:fs";
 import path from "node:path";
 import { load } from "cheerio";
@@ -218,6 +219,7 @@ export function generatePages(root, { development = false, turnstileSiteKey = ""
           "#find": routeFor("", lang) + "#find",
         };
         if (aliases[href]) href = aliases[href];
+        else if (href === "https://shapemania.vickand.com/" && lang !== "en") href += lang;
         else if (href === "#" && $(n).hasClass("btn")) href = routeFor("ux", lang) + "#ux-req";
         else if (/^\/(privacy|terms|support|email-preferences)\/$/.test(href))
           href = routeFor(href.split("/")[1], lang);
@@ -274,10 +276,13 @@ export function generatePages(root, { development = false, turnstileSiteKey = ""
       $(".screen-image").each((_, n) => {
         const image = $(n),
           src = image.attr("src");
-        if (src?.includes("/img/shots/"))
+        if (src?.includes("/img/shots/")) {
+          const { width, height, mobile } = screenDimensions(src);
           image
-            .attr("srcset", `${src.replace("/shots/", "/shots/responsive/")} 360w, ${src} 624w`)
+            .attr({ width, height })
+            .attr("srcset", `${src.replace("/shots/", "/shots/responsive/")} ${mobile}w, ${src} ${width}w`)
             .attr("sizes", "(max-width:760px) 240px, 280px");
+        }
       });
       $(".soon-front").attr("aria-label", t("Three mini games. Play while you wait"));
       $("img").each((_, n) => {
