@@ -201,8 +201,24 @@ html[lang="uk"] .soon-mock img.l-uk {
 .soon-mock-cta {
   position: absolute;
   left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity var(--motion-base) var(--ease-standard),
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+/* Desktop with a mouse: the button appears on hover or keyboard focus, like the hero Explore pill.
+   Touch screens (phones, tablets) always show it. */
+@media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+  .soon-mock-cta {
+    opacity: 0;
+  }
+  .soon-mock-link:hover .soon-mock-cta,
+  .soon-mock-link:focus-visible .soon-mock-cta {
+    opacity: 1;
+  }
 }
 @media (hover: hover) {
   .soon-mock-link:hover img {
@@ -224,7 +240,8 @@ html[lang="uk"] .soon-mock img.l-uk {
   outline-offset: -2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .soon-mock-link img {
+  .soon-mock-link img,
+  .soon-mock-cta {
     transition: none;
   }
 }
