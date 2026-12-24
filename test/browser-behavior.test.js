@@ -475,19 +475,19 @@ test("ad landing: optional consent and successful delivery are both required for
   };
   run("src/scripts/common/forms.js");
   run("src/scripts/ux/ads-conversion.js");
-  const checkbox = d.getElementById("ux-ad-measurement");
+  const allow = d.getElementById("ux-ad-allow");
   const script = () => d.querySelector('script[src*="googletagmanager.com/gtag/js"]');
   assert.equal(d.getElementById("ux-ad-consent").hidden, false);
-  assert.equal(checkbox.checked, false);
+  assert.equal(d.querySelector("#ux-req-form [type=checkbox]"), null);
   const form = fillUxLead(d);
-  checkbox.checked = true;
+  allow.click();
   assert.equal(script(), null);
   submit(w, form);
   assert.equal(script(), null);
   complete({ ok: false, status: 500, json: async () => ({ ok: false }) });
   await settle();
   assert.equal(script(), null);
-  assert.equal(checkbox.checked, true);
+  assert.equal(d.getElementById("ux-ad-consent").hidden, true);
   submit(w, form);
   assert.equal(script(), null);
   complete({ ok: true, json: async () => ({ ok: true }) });
@@ -503,7 +503,7 @@ test("ad landing: optional consent and successful delivery are both required for
   assert.doesNotMatch(JSON.stringify(queued), /Private QA Name|qa@example.invalid|private project description/);
   const defaultConsent = queued.find((entry) => entry[0] === "consent" && entry[1] === "default")[2];
   assert.equal(defaultConsent.ad_personalization, "denied");
-  checkbox.checked = true;
+  allow.click();
   w.dispatchEvent(new w.CustomEvent("vickand:ux-lead-confirmed", { detail: { requestId: events[0][2].transaction_id } }));
   assert.equal(Array.from(w.dataLayer).filter((entry) => entry[0] === "event").length, 1);
 });
@@ -516,10 +516,29 @@ test("declining measurement never prevents submission and organic visits do not 
     run("src/scripts/ux/ads-conversion.js");
     const form = fillUxLead(d);
     assert.equal(d.getElementById("ux-ad-consent").hidden, hidden);
+    if (!hidden) d.getElementById("ux-ad-decline").click();
     submit(w, form);
     await settle();
     assert.ok(form.classList.contains("is-done"));
     assert.equal(w.gtag, undefined);
     assert.equal(d.querySelector('script[src*="googletagmanager.com/gtag/js"]'), null);
   }
+});
+
+
+test("ad preference is remembered, can be revoked, and remains separate from the form", (t) => {
+  const { w, d, run } = fixture(t, ux.replace("<!-- @include layout/footer.html -->", source("src/partials/layout/footer.html")), "https://vickand.com/ux/?utm_source=google&utm_medium=cpc");
+  const banner = d.getElementById("ux-ad-consent");
+  const settings = d.getElementById("ux-ad-settings");
+  w.localStorage.setItem("vickand:ad-measurement:v1", JSON.stringify({ choice: "allow", expires: Date.now() + 1000 }));
+  run("src/scripts/ux/ads-conversion.js");
+  assert.equal(banner.hidden, true);
+  assert.equal(settings.hidden, false);
+  settings.click();
+  assert.equal(banner.hidden, false);
+  d.getElementById("ux-ad-decline").click();
+  assert.equal(banner.hidden, true);
+  assert.equal(JSON.parse(w.localStorage.getItem("vickand:ad-measurement:v1")).choice, "decline");
+  w.dispatchEvent(new w.CustomEvent("vickand:ux-lead-confirmed", { detail: { requestId: "test" } }));
+  assert.equal(w.gtag, undefined);
 });

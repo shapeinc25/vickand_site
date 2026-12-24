@@ -1335,32 +1335,62 @@
   border: 1px solid var(--border-default);
   border-radius: 16px;
 }
-/* An independent, optional advertising measurement choice on ad landings. */
+/* Small, non-modal consent panel, separate from the request form. */
 .ux-ad-consent:not([hidden]) {
+  position: fixed;
+  z-index: 980;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: min(460px, calc(100vw - 32px));
+  box-sizing: border-box;
   display: grid;
-  width: 100%;
-  gap: 8px;
-  font: 400 14px/20px var(--font-body);
+  gap: 12px;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface-default);
   color: var(--text-primary);
+  box-shadow: 0 8px 36px rgb(0 0 0 / 22%);
+  font: 400 14px/20px var(--font-body);
 }
-.ux-ad-consent label {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
+.ux-ad-consent h2 {
+  margin: 0 0 4px;
+  font: 600 18px/24px var(--font-body);
+}
+.ux-ad-consent p { margin: 0; }
+.ux-ad-consent a { color: inherit; text-decoration: underline; }
+.ux-ad-consent-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.ux-ad-consent-actions button {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  color: inherit;
+  background: transparent;
+  font: 600 16px/24px var(--font-body);
   cursor: pointer;
 }
-.ux-ad-consent input {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 1px 0 0;
-  accent-color: #5872df;
+.ux-ad-consent-actions button:hover { border-color: #8096f4; }
+.ux-ad-consent-actions button:focus-visible, #ux-ad-settings:focus-visible { outline: 2px solid #8096f4; outline-offset: 3px; }
+#ux-ad-settings:not([hidden]) {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  font: 400 16px/24px var(--font-body);
+  cursor: pointer;
 }
-.ux-ad-consent p {
-  margin: 0 0 0 28px;
-}
-.ux-ad-consent a {
-  text-decoration: underline;
+@media (max-width: 600px) {
+  .ux-ad-consent:not([hidden]) {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 14px 16px;
+  }
+  .footer-links:has(#ux-ad-settings:not([hidden])) { flex-wrap: wrap; justify-content: center; }
 }
 .ux-req-f {
   width: 100%;

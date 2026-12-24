@@ -387,7 +387,7 @@ function configureForm(form, kind) {
       return;
     }
     const data = Object.fromEntries(new FormData(form));
-    const measureUxLead = kind === "contact" && !data.website && form.querySelector("#ux-ad-measurement")?.checked;
+    const measureUxLead = kind === "contact" && !data.website;
     const payload = {
       kind,
       email: data.email || form.querySelector('[type="email"]')?.value,

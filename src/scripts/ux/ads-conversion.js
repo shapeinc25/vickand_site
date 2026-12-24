@@ -8,14 +8,41 @@ const paidLanding =
   (landing.get("utm_source") === "google" && landing.get("utm_medium") === "cpc");
 const liveOrigin = ["vickand.com", "www.vickand.com"].includes(location.hostname);
 const optIn = document.getElementById("ux-ad-consent");
-const choice = document.getElementById("ux-ad-measurement");
+const allow = document.getElementById("ux-ad-allow");
+const decline = document.getElementById("ux-ad-decline");
+const settings = document.getElementById("ux-ad-settings");
+const preferenceKey = "vickand:ad-measurement:v1";
+const preferenceLifetime = 180 * 24 * 60 * 60 * 1000;
+let preference = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(preferenceKey));
+  if (saved && saved.expires > Date.now() && ["allow", "decline"].includes(saved.choice)) {
+    preference = saved.choice;
+  }
+} catch { /* Storage may be disabled; consent remains session-local. */ }
+function savePreference(value) {
+  preference = value;
+  try {
+    localStorage.setItem(preferenceKey, JSON.stringify({ choice: value, expires: Date.now() + preferenceLifetime }));
+  } catch { /* Still honor the choice for this page. */ }
+  optIn.hidden = true;
+  if (value === "decline" && initialized) {
+    window.gtag("consent", "update", { ad_storage: "denied", ad_user_data: "denied" });
+  }
+}
 const recorded = new Set();
 let initialized = false;
 
-if (paidLanding && optIn && choice) {
-  optIn.hidden = false;
+if (optIn && allow && decline) {
+  if (settings && (paidLanding || preference)) {
+    settings.hidden = false;
+    settings.addEventListener("click", () => { optIn.hidden = false; allow.focus(); });
+  }
+  if (paidLanding && !preference) optIn.hidden = false;
+  allow.addEventListener("click", () => savePreference("allow"));
+  decline.addEventListener("click", () => savePreference("decline"));
   window.addEventListener("vickand:ux-lead-confirmed", ({ detail }) => {
-    if (!liveOrigin || !choice.checked || !detail?.requestId || recorded.has(detail.requestId)) return;
+    if (!liveOrigin || !paidLanding || preference !== "allow" || navigator.globalPrivacyControl === true || !detail?.requestId || recorded.has(detail.requestId)) return;
     recorded.add(detail.requestId);
     // Queue the conversion for the asynchronous Google tag, without delaying
     // the already-successful submission if script loading is blocked.
@@ -43,6 +70,7 @@ if (paidLanding && optIn && choice) {
       script.async = true;
       document.head.appendChild(script);
     }
+    window.gtag("consent", "update", { ad_storage: "granted", ad_user_data: "granted" });
     window.gtag("event", "conversion", {
       send_to: leadDestination,
       transaction_id: detail.requestId,
