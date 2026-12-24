@@ -587,3 +587,18 @@ test("consent chip yields to UX form typing on small screens", (t) => {
   d.getElementById("ux-req-help").focus();
   assert.equal(d.body.classList.contains("ux-ad-typing"), false);
 });
+
+
+test("paid UX landing preserves attribution on same-site UX and locale links only", (t) => {
+  const html = ux + '<a id="qa-same" href="/ux/#ux-req">Same</a><a id="qa-locale" href="/ru/ux/">Language</a><a id="qa-other" href="/privacy/">Other</a><a id="qa-external" href="https://example.invalid/ux/">External</a><a id="qa-hash" href="#ux-req">Hash</a>';
+  const { d, run } = fixture(t, html, "https://vickand.com/ux/?gclid=synthetic&utm_source=google&utm_medium=cpc&private_param=no-copy");
+  run("src/scripts/ux/ads-conversion.js");
+  for (const id of ["qa-same", "qa-locale"]) {
+    const dest = new URL(d.getElementById(id).href);
+    assert.equal(dest.searchParams.get("gclid"), "synthetic");
+    assert.equal(dest.searchParams.get("utm_medium"), "cpc");
+    assert.equal(dest.searchParams.has("private_param"), false);
+  }
+  for (const id of ["qa-other", "qa-external"]) assert.equal(new URL(d.getElementById(id).href).search, "");
+  assert.equal(d.getElementById("qa-hash").getAttribute("href"), "#ux-req");
+});

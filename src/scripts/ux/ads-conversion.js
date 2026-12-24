@@ -6,6 +6,23 @@ const landing = new URLSearchParams(location.search);
 const paidLanding =
   ["gclid", "gbraid", "wbraid"].some((key) => Boolean(landing.get(key))) ||
   (landing.get("utm_source") === "google" && landing.get("utm_medium") === "cpc");
+// Keep the initial attribution on same-site UX navigation, including locale switches.
+// Do not forward arbitrary query parameters, or identifiers to other pages/domains.
+if (paidLanding) {
+  const attributionKeys = ["gclid", "gbraid", "wbraid", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
+  document.querySelectorAll("a[href]").forEach((link) => {
+    const href = link.getAttribute("href");
+    if (!href || href.startsWith("#")) return;
+    try {
+      const target = new URL(href, location.href);
+      if (target.origin !== location.origin || !/^\/(?:ru\/|uk\/)?ux\/$/.test(target.pathname)) return;
+      for (const key of attributionKeys) {
+        if (landing.has(key)) target.searchParams.set(key, landing.get(key));
+      }
+      link.href = target.pathname + target.search + target.hash;
+    } catch { /* Leave unrelated or invalid links alone. */ }
+  });
+}
 const liveOrigin = ["vickand.com", "www.vickand.com"].includes(location.hostname);
 const optIn = document.getElementById("ux-ad-consent");
 const allow = document.getElementById("ux-ad-allow");

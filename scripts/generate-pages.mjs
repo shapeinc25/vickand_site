@@ -202,7 +202,7 @@ export function generatePages(root, { development = false, turnstileSiteKey = ""
         const target = {
           apps: routeFor("", lang),
           ux: routeFor("ux", lang),
-          req: routeFor("ux", lang) + "#ux-req",
+          req: page.kind === "ux" ? "#ux-req" : routeFor("ux", lang) + "#ux-req",
           support: routeFor("support", lang),
         }[$(n).attr("data-go")];
         if (target) $(n).attr("href", target);
@@ -220,7 +220,7 @@ export function generatePages(root, { development = false, turnstileSiteKey = ""
         };
         if (aliases[href]) href = aliases[href];
         else if (href === "https://shapemania.vickand.com/" && lang !== "en") href += lang;
-        else if (href === "#" && $(n).hasClass("btn")) href = routeFor("ux", lang) + "#ux-req";
+        else if (href === "#" && $(n).hasClass("btn")) href = page.kind === "ux" ? "#ux-req" : routeFor("ux", lang) + "#ux-req";
         else if (/^\/(privacy|terms|support|email-preferences)\/$/.test(href))
           href = routeFor(href.split("/")[1], lang);
         $(n).attr("href", href);
