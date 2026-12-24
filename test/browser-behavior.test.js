@@ -479,6 +479,7 @@ test("ad landing: optional consent and successful delivery are both required for
   const allow = d.getElementById("ux-ad-allow");
   const script = () => d.querySelector('script[src*="googletagmanager.com/gtag/js"]');
   assert.equal(d.getElementById("ux-ad-consent").hidden, false);
+  assert.equal(d.getElementById("ux-ad-consent").parentElement, d.body);
   assert.equal(d.querySelector("#ux-req-form [type=checkbox]"), null);
   const form = fillUxLead(d);
   allow.click();

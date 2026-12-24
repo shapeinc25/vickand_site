@@ -1335,7 +1335,13 @@
   border: 1px solid var(--border-default);
   border-radius: 16px;
 }
-/* Low-profile, inline consent prompt that scrolls away with the page. */
+/* Thin first-in-flow consent strip above the logo; it scrolls away normally. */
+body:has(> .ux-ad-consent:not([hidden])) { overflow-x: clip; }
+.ux-ad-consent:not([hidden]) + .site-header {
+  position: sticky;
+  top: 0;
+}
+.ux-ad-consent:not([hidden]) + .site-header + .view { margin-top: 0; }
 .ux-ad-consent:not([hidden]) {
   display: flex;
   align-items: center;
@@ -1344,9 +1350,10 @@
   width: fit-content;
   max-width: calc(100% - 32px);
   box-sizing: border-box;
-  margin: 0 auto;
-  padding: 6px 0 10px;
-  border-bottom: 1px solid var(--border-default);
+  margin: 8px auto 0;
+  padding: 6px 10px 6px 14px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
   color: var(--text-secondary);
   font: 400 14px/20px var(--font-body);
 }
@@ -1382,8 +1389,8 @@
     gap: 4px;
     width: auto;
     max-width: 100%;
-    margin: 0 20px;
-    padding: 0 0 8px;
+    margin: 8px 12px 0;
+    padding: 8px 10px 6px;
     font-size: 13px;
     line-height: 18px;
   }
