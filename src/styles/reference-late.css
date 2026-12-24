@@ -188,3 +188,60 @@ html[lang="uk"] .soon-mock img.l-uk {
     letter-spacing: -0.48px;
   }
 }
+.soon-mock-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
+.soon-mock-link img {
+  transition: transform 0.4s ease;
+}
+.soon-mock-cta {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity var(--motion-base) var(--ease-standard),
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+/* Desktop with a mouse: the button appears on hover or keyboard focus, like the hero Explore pill.
+   Touch screens (phones, tablets) always show it. */
+@media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+  .soon-mock-cta {
+    opacity: 0;
+  }
+  .soon-mock-link:hover .soon-mock-cta,
+  .soon-mock-link:focus-visible .soon-mock-cta {
+    opacity: 1;
+  }
+}
+@media (hover: hover) {
+  .soon-mock-link:hover img {
+    transform: scale(1.02);
+  }
+  .soon-mock-link:hover .soon-mock-cta {
+    background: #e4e8f9;
+    border-color: #5572da;
+    color: #3d529d;
+  }
+}
+.soon-mock-link:active .soon-mock-cta {
+  background: #cfd8f5;
+  border-color: #3d529d;
+  color: #2e3e76;
+}
+.soon-mock-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .soon-mock-link img,
+  .soon-mock-cta {
+    transition: none;
+  }
+}
