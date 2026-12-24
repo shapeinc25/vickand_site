@@ -6,6 +6,7 @@ import "../common/header-menu.js";
 import "../common/page-navigation.js";
 import "../common/runtime.js";
 import "../common/forms.js";
+import "../ux/ads-conversion.js";
 import "../common/support-dialog.js";
 import "../common/pause-offscreen.js";
 import "../ux/story.js";

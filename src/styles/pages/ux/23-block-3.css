@@ -1335,6 +1335,33 @@
   border: 1px solid var(--border-default);
   border-radius: 16px;
 }
+/* An independent, optional advertising measurement choice on ad landings. */
+.ux-ad-consent:not([hidden]) {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+  font: 400 14px/20px var(--font-body);
+  color: var(--text-primary);
+}
+.ux-ad-consent label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.ux-ad-consent input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: #5872df;
+}
+.ux-ad-consent p {
+  margin: 0 0 0 28px;
+}
+.ux-ad-consent a {
+  text-decoration: underline;
+}
 .ux-req-f {
   width: 100%;
   display: flex;

@@ -82,7 +82,9 @@
     "Bot check failed. Please try again.": "Проверка на ботов не прошла. Попробуйте ещё раз.",
     "We couldn’t subscribe you. Please try again.": "Не удалось оформить подписку. Попробуйте ещё раз.",
     "At least 100 characters.": "Минимум 100 символов.",
-    "Use 100 to 1800 characters for your project description.": "Опишите проект, используя от 100 до 1800 символов."
+    "Use 100 to 1800 characters for your project description.": "Опишите проект, используя от 100 до 1800 символов.",
+    "I agree to Google Ads measuring whether my request came from an ad (optional).": "Я согласен на измерение Google Ads того, пришла ли моя заявка по рекламе (необязательно).",
+    "Google may use ad cookies and click identifiers. Your name, email and project details are not sent to Google Ads. You can submit without agreeing.": "Google может использовать рекламные cookie и идентификаторы кликов. Имя, email и сведения о проекте не передаются в Google Ads. Можно отправить заявку без согласия."
   },
   "uk": {
     "Website Privacy Policy": "Політика конфіденційності сайту",
@@ -166,6 +168,8 @@
     "Bot check failed. Please try again.": "Перевірку на ботів не пройдено. Спробуйте ще раз.",
     "We couldn’t subscribe you. Please try again.": "Не вдалося оформити підписку. Спробуйте ще раз.",
     "At least 100 characters.": "Мінімум 100 символів.",
-    "Use 100 to 1800 characters for your project description.": "Опишіть проєкт, використовуючи від 100 до 1800 символів."
+    "Use 100 to 1800 characters for your project description.": "Опишіть проєкт, використовуючи від 100 до 1800 символів.",
+    "I agree to Google Ads measuring whether my request came from an ad (optional).": "Я погоджуюся на вимірювання Google Ads того, чи надійшла моя заявка з реклами (необов’язково).",
+    "Google may use ad cookies and click identifiers. Your name, email and project details are not sent to Google Ads. You can submit without agreeing.": "Google може використовувати рекламні файли cookie та ідентифікатори кліків. Ім’я, email і відомості про проєкт не передаються в Google Ads. Заявку можна надіслати без згоди."
   }
 }

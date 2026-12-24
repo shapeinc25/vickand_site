@@ -387,6 +387,7 @@ function configureForm(form, kind) {
       return;
     }
     const data = Object.fromEntries(new FormData(form));
+    const measureUxLead = kind === "contact" && !data.website && form.querySelector("#ux-ad-measurement")?.checked;
     const payload = {
       kind,
       email: data.email || form.querySelector('[type="email"]')?.value,
@@ -447,6 +448,9 @@ function configureForm(form, kind) {
             : t("Your message was not sent. Please try again or email support@vickand.com."),
         );
       if (openedSupportSession !== supportSession) return;
+      if (measureUxLead) {
+        window.dispatchEvent(new CustomEvent("vickand:ux-lead-confirmed", { detail: { requestId } }));
+      }
       previous = "";
       requestId = "";
       form.reset();
