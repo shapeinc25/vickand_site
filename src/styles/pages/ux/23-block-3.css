@@ -1344,39 +1344,39 @@ body:has(> .ux-ad-consent:not([hidden])) { overflow-x: clip; }
 .ux-ad-consent:not([hidden]) + .site-header + .view { margin-top: 0; }
 .ux-ad-consent:not([hidden]) {
   display: block;
-  width: auto;
+  width: fit-content;
+  max-width: calc(100% - 24px);
   box-sizing: border-box;
-  margin: 8px 12px 0;
-  padding: 6px 12px;
-  border: 1px solid color-mix(in srgb, var(--pill-fg) 22%, transparent);
+  margin: 8px auto 0;
+  padding: 5px 6px 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 29%, var(--surface-default));
   border-radius: var(--radius-lg);
-  background: var(--pill-bg);
-  color: var(--pill-fg);
+  background: color-mix(in srgb, var(--surface-default) 82%, var(--pill-bg));
+  color: var(--text-primary);
   font: 400 14px/20px var(--font-body);
 }
 .ux-ad-consent-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  max-width: var(--max-width);
+  justify-content: center;
+  gap: 12px;
   margin: 0 auto;
 }
 .ux-ad-consent p { margin: 0; color: inherit; }
 .ux-ad-consent a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.ux-ad-consent-actions { display: flex; flex: none; gap: 8px; align-items: center; }
+.ux-ad-consent-actions { display: flex; flex: none; gap: 6px; align-items: center; }
 .ux-ad-consent-actions button {
-  min-width: 88px;
-  min-height: 36px;
-  padding: 4px 12px;
-  border: 1px solid color-mix(in srgb, var(--pill-fg) 40%, transparent);
+  min-width: 76px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 32%, var(--surface-default));
   border-radius: var(--radius-md);
   color: inherit;
-  background: transparent;
+  background: var(--surface-default);
   font: 600 14px/20px var(--font-body);
   cursor: pointer;
 }
-.ux-ad-consent-actions button:hover { background: color-mix(in srgb, var(--pill-fg) 10%, transparent); }
+.ux-ad-consent-actions button:hover { background: var(--surface-raised); border-color: var(--accent-default); }
 .ux-ad-consent-actions button:focus-visible, #ux-ad-settings:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 #ux-ad-settings:not([hidden]) {
   padding: 6px 12px;
@@ -1389,8 +1389,10 @@ body:has(> .ux-ad-consent:not([hidden])) { overflow-x: clip; }
 }
 @media (max-width: 660px) {
   .ux-ad-consent:not([hidden]) {
-    margin: 8px 8px 0;
-    padding: 8px 10px 6px;
+    width: auto;
+    max-width: 100%;
+    margin: 8px 12px 0;
+    padding: 7px 10px 5px;
     font-size: 13px;
     line-height: 18px;
   }
