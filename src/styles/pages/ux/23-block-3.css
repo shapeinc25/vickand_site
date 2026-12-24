@@ -1335,44 +1335,37 @@
   border: 1px solid var(--border-default);
   border-radius: 16px;
 }
-/* Small, non-modal consent panel, separate from the request form. */
+/* Low-profile, inline consent prompt that scrolls away with the page. */
 .ux-ad-consent:not([hidden]) {
-  position: fixed;
-  z-index: 980;
-  right: max(20px, env(safe-area-inset-right));
-  bottom: max(20px, env(safe-area-inset-bottom));
-  width: min(460px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
   box-sizing: border-box;
-  display: grid;
-  gap: 12px;
-  padding: 18px 20px 16px;
-  border: 1px solid var(--border-default);
-  border-radius: 16px;
-  background: var(--surface-default);
-  color: var(--text-primary);
-  box-shadow: 0 8px 36px rgb(0 0 0 / 22%);
+  margin: 0 auto;
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--border-default);
+  color: var(--text-secondary);
   font: 400 14px/20px var(--font-body);
 }
-.ux-ad-consent h2 {
-  margin: 0 0 4px;
-  font: 600 18px/24px var(--font-body);
-}
 .ux-ad-consent p { margin: 0; }
-.ux-ad-consent a { color: inherit; text-decoration: underline; }
-.ux-ad-consent-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.ux-ad-consent a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.ux-ad-consent-actions { display: flex; flex: none; gap: 8px; align-items: center; }
 .ux-ad-consent-actions button {
-  flex: 1;
-  min-height: 44px;
-  padding: 8px 14px;
+  min-width: 88px;
+  min-height: 36px;
+  padding: 4px 12px;
   border: 1px solid var(--border-default);
-  border-radius: 10px;
-  color: inherit;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
   background: transparent;
-  font: 600 16px/24px var(--font-body);
+  font: 600 14px/20px var(--font-body);
   cursor: pointer;
 }
-.ux-ad-consent-actions button:hover { border-color: #8096f4; }
-.ux-ad-consent-actions button:focus-visible, #ux-ad-settings:focus-visible { outline: 2px solid #8096f4; outline-offset: 3px; }
+.ux-ad-consent-actions button:hover { background: var(--surface-raised); border-color: var(--accent-default); }
+.ux-ad-consent-actions button:focus-visible, #ux-ad-settings:focus-visible { outline: 2px solid var(--accent-default); outline-offset: 3px; }
 #ux-ad-settings:not([hidden]) {
   padding: 6px 12px;
   border: 0;
@@ -1382,14 +1375,20 @@
   font: 400 16px/24px var(--font-body);
   cursor: pointer;
 }
-@media (max-width: 600px) {
+@media (max-width: 660px) {
   .ux-ad-consent:not([hidden]) {
-    right: 12px;
-    left: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
     width: auto;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    padding: 14px 16px;
+    max-width: 100%;
+    margin: 0 20px;
+    padding: 0 0 8px;
+    font-size: 13px;
+    line-height: 18px;
   }
+  .ux-ad-consent-actions { justify-content: flex-end; gap: 8px; }
+  .ux-ad-consent-actions button { min-height: 44px; min-width: 90px; }
   .footer-links:has(#ux-ad-settings:not([hidden])) { flex-wrap: wrap; justify-content: center; }
 }
 .ux-req-f {

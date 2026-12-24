@@ -36,7 +36,11 @@ let initialized = false;
 if (optIn && allow && decline) {
   if (settings && (paidLanding || preference)) {
     settings.hidden = false;
-    settings.addEventListener("click", () => { optIn.hidden = false; allow.focus(); });
+    settings.addEventListener("click", () => {
+      optIn.hidden = false;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      allow.focus({ preventScroll: true });
+    });
   }
   if (paidLanding && !preference) optIn.hidden = false;
   allow.addEventListener("click", () => savePreference("allow"));

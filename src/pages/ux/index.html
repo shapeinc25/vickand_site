@@ -7,6 +7,14 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <!-- @include layout/header.html -->
 <div class="view" data-view="ux">
+  <aside class="ux-ad-consent" id="ux-ad-consent" aria-labelledby="ux-ad-consent-title" hidden>
+    <h2 class="sr-only" id="ux-ad-consent-title">Advertising cookies</h2>
+    <p>Allow Google Ads cookies to measure ad-driven requests? <a href="/privacy/" aria-label="Privacy Policy">Details</a></p>
+    <div class="ux-ad-consent-actions">
+      <button type="button" id="ux-ad-decline">Decline</button>
+      <button type="button" id="ux-ad-allow">Allow</button>
+    </div>
+  </aside>
 
   <main id="main">
     <section class="hero ux-hero" aria-labelledby="ux-hero-title">
@@ -337,16 +345,6 @@
 
   </div>
 <!-- @include layout/footer.html -->
-<aside class="ux-ad-consent" id="ux-ad-consent" aria-labelledby="ux-ad-consent-title" hidden>
-  <div class="ux-ad-consent-copy">
-    <h2 id="ux-ad-consent-title">Advertising cookies</h2>
-    <p>Allow Google Ads to measure which ads lead to a request? This is optional and never affects your ability to contact us. <a href="/privacy/">Privacy Policy</a></p>
-  </div>
-  <div class="ux-ad-consent-actions">
-    <button type="button" id="ux-ad-decline">Decline</button>
-    <button type="button" id="ux-ad-allow">Allow</button>
-  </div>
-</aside>
 <!-- @include components/support-dialog.html -->
 <script type="module" src="@/scripts/entries/ux.js"></script>
 </body>

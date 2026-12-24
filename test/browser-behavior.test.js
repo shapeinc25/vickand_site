@@ -21,6 +21,7 @@ function fixture(t, html = apps, url = "https://vickand.test/") {
   w.vkRaf = () => 0;
   w.vkGameRaf = () => 0;
   w.HTMLElement.prototype.scrollIntoView = function () {};
+  w.scrollTo = function () {};
   return { w, d: w.document, run: (file) => w.eval(source(file)) };
 }
 function clock(w) {

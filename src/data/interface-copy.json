@@ -84,10 +84,11 @@
     "At least 100 characters.": "Минимум 100 символов.",
     "Use 100 to 1800 characters for your project description.": "Опишите проект, используя от 100 до 1800 символов.",
     "Advertising cookies": "Рекламные cookie",
-    "Allow Google Ads to measure which ads lead to a request? This is optional and never affects your ability to contact us.": "Разрешить Google Ads измерять, какие объявления приводят к заявкам? Это необязательно и не влияет на возможность связаться с нами.",
     "Decline": "Отклонить",
     "Allow": "Разрешить",
-    "Cookie settings": "Настройки cookie"
+    "Cookie settings": "Настройки cookie",
+    "Allow Google Ads cookies to measure ad-driven requests?": "Разрешить cookie Google Ads для учёта заявок из рекламы?",
+    "Details": "Подробнее"
   },
   "uk": {
     "Website Privacy Policy": "Політика конфіденційності сайту",
@@ -173,9 +174,10 @@
     "At least 100 characters.": "Мінімум 100 символів.",
     "Use 100 to 1800 characters for your project description.": "Опишіть проєкт, використовуючи від 100 до 1800 символів.",
     "Advertising cookies": "Рекламні cookie",
-    "Allow Google Ads to measure which ads lead to a request? This is optional and never affects your ability to contact us.": "Дозволити Google Ads вимірювати, які оголошення приводять до заявок? Це необов’язково й не впливає на можливість зв’язатися з нами.",
     "Decline": "Відхилити",
     "Allow": "Дозволити",
-    "Cookie settings": "Налаштування cookie"
+    "Cookie settings": "Налаштування cookie",
+    "Allow Google Ads cookies to measure ad-driven requests?": "Дозволити cookie Google Ads для обліку заявок з реклами?",
+    "Details": "Докладніше"
   }
 }
