@@ -1,11 +1,21 @@
 import { createHash } from "node:crypto";
 import { Resend } from "resend";
-import { subscribeToReleases, verifyReleaseChallenge } from "./release-subscription.js";
+import { subscribeToReleases, verifyReleaseChallenge, verifyFormChallenge } from "./release-subscription.js";
 import legal from "../src/data/legal.json" with { type: "json" };
 
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const SUPPORT_ISSUES = new Set(["Bug report", "Feedback", "Other", "Email preferences", "Privacy request"]);
 const LOCALES = new Set(["en", "ru", "uk"]);
+const ADS_CONSENT_VERSION = "2026-12-24-v1";
+const ADS_CONSENT_MAX_AGE = 180 * 24 * 60 * 60 * 1000;
+function advertisingConsentHeader(value) {
+  if (!value || value.version !== ADS_CONSENT_VERSION || !LOCALES.has(value.locale) || typeof value.consentedAt !== "string") return null;
+  const timestamp = Date.parse(value.consentedAt);
+  const now = Date.now();
+  if (!Number.isFinite(timestamp) || timestamp > now + 5 * 60_000 || timestamp < now - ADS_CONSENT_MAX_AGE) return null;
+  // ISO serialization and fixed version/language prevent header injection.
+  return `allow; version=${ADS_CONSENT_VERSION}; language=${value.locale}; selected=${new Date(timestamp).toISOString()}`;
+}
 const HELP = new Set([
   "UX Audit & Usability",
   "User Flows & Onboarding",
@@ -151,7 +161,23 @@ export function createFormsHandler({
         503,
       );
     }
-    const fingerprint = createHash("sha256").update(JSON.stringify({ kind, email, variables })).digest("hex");
+    if (kind === "contact") {
+      if (!env.TURNSTILE_SECRET) {
+        logger.error("UX request bot verification is not configured");
+        return json({ error: "unavailable" }, 503);
+      }
+      try {
+        if (!(await verifyFormChallenge(body.turnstileToken, env, verifyFetch, "ux_contact")))
+          return json({ error: "challenge" }, 403);
+      } catch {
+        logger.error("UX request bot verification unavailable");
+        return json({ error: "unavailable" }, 503);
+      }
+    }
+    // The existing private notification email retains the exact consent version,
+    // language and timestamp; no new recipient or extra email is needed.
+    const adsConsent = kind === "contact" ? advertisingConsentHeader(body.adsConsent) : null;
+    const fingerprint = createHash("sha256").update(JSON.stringify({ kind, email, variables, ...(adsConsent ? { adsConsent } : {}) })).digest("hex");
     try {
       const { data, error } = await client(env.RESEND_API_KEY).emails.send(
         {
@@ -159,6 +185,7 @@ export function createFormsHandler({
           to: [env.CONTACT_TO_EMAIL],
           replyTo: email,
           template: { id: templateId, variables },
+          ...(adsConsent ? { headers: { "X-Vickand-Ads-Consent": adsConsent } } : {}),
           tags: [
             { name: "source", value: `website-${kind}` },
             ...(LOCALES.has(body.locale) ? [{ name: "language", value: body.locale }] : []),
@@ -171,7 +198,7 @@ export function createFormsHandler({
         return json({ error: "Your message was not sent. Please try again shortly." }, 503);
       }
       logger.info("Website email accepted", { kind, emailId: data.id });
-      return json({ ok: true });
+      return json({ ok: true, ...(adsConsent ? { adsMeasurementRecorded: true } : {}) });
     } catch {
       logger.error("Website email service could not be reached", { kind });
       return json({ error: "Your message was not sent. Please try again shortly." }, 503);

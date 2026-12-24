@@ -8,7 +8,7 @@ const source = (file) => fs.readFileSync(new URL("../" + file, import.meta.url),
 const apps = source("src/pages/index.html")
     .replace("{{releaseConsentVersion}}", legal.releaseConsentVersion)
     .replace("{{turnstileSiteKey}}", ""),
-  ux = source("src/pages/ux/index.html");
+  ux = source("src/pages/ux/index.html").replace("{{turnstileSiteKey}}", "");
 const support = source("src/partials/components/support-dialog.html");
 function fixture(t, html = apps, url = "https://vickand.test/") {
   const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -492,7 +492,7 @@ test("ad landing: optional consent and successful delivery are both required for
   assert.equal(d.getElementById("ux-ad-consent").hidden, true);
   submit(w, form);
   assert.equal(script(), null);
-  complete({ ok: true, json: async () => ({ ok: true }) });
+  complete({ ok: true, json: async () => ({ ok: true, adsMeasurementRecorded: true }) });
   await settle();
   assert.ok(form.classList.contains("is-done"));
   assert.equal(script().getAttribute("src"), "https://www.googletagmanager.com/gtag/js?id=AW-18048746045");
@@ -506,7 +506,7 @@ test("ad landing: optional consent and successful delivery are both required for
   const defaultConsent = queued.find((entry) => entry[0] === "consent" && entry[1] === "default")[2];
   assert.equal(defaultConsent.ad_personalization, "denied");
   allow.click();
-  w.dispatchEvent(new w.CustomEvent("vickand:ux-lead-confirmed", { detail: { requestId: events[0][2].transaction_id } }));
+  w.dispatchEvent(new w.CustomEvent("vickand:ux-lead-confirmed", { detail: { requestId: events[0][2].transaction_id, recorded: true } }));
   assert.equal(Array.from(w.dataLayer).filter((entry) => entry[0] === "event").length, 1);
 });
 
@@ -532,7 +532,7 @@ test("ad preference is remembered, can be revoked, and remains separate from the
   const { w, d, run } = fixture(t, ux.replace("<!-- @include layout/footer.html -->", source("src/partials/layout/footer.html")), "https://vickand.com/ux/?utm_source=google&utm_medium=cpc");
   const banner = d.getElementById("ux-ad-consent");
   const settings = d.getElementById("ux-ad-settings");
-  w.localStorage.setItem("vickand:ad-measurement:v1", JSON.stringify({ choice: "allow", expires: Date.now() + 1000 }));
+  w.localStorage.setItem("vickand:ad-measurement:v1", JSON.stringify({ choice: "allow", expires: Date.now() + 1000, version: "2026-12-24-v1", locale: "en", consentedAt: new Date().toISOString() }));
   run("src/scripts/ux/ads-conversion.js");
   assert.equal(banner.hidden, true);
   assert.equal(settings.hidden, false);
@@ -543,4 +543,47 @@ test("ad preference is remembered, can be revoked, and remains separate from the
   assert.equal(JSON.parse(w.localStorage.getItem("vickand:ad-measurement:v1")).choice, "decline");
   w.dispatchEvent(new w.CustomEvent("vickand:ux-lead-confirmed", { detail: { requestId: "test" } }));
   assert.equal(w.gtag, undefined);
+});
+
+
+test("UX request uses on-demand managed Turnstile without interaction unless required", async (t) => {
+  const { w, d, run } = fixture(t, ux.replace('data-turnstile-sitekey=""', 'data-turnstile-sitekey="test-public-key"'));
+  let options, removed, request;
+  w.turnstile = { render(container, config) { assert.equal(container.className, "ux-challenge"); options = config; return 7; }, execute() { options.callback("fresh-ux-token"); }, remove(id) { removed = id; } };
+  w.fetch = async (_url, init) => { request=JSON.parse(init.body); return { ok: true, json: async () => ({ ok: true }) }; };
+  run("src/scripts/common/forms.js");
+  submit(w, fillUxLead(d));
+  await settle();
+  assert.equal(options.action, "ux_contact");
+  assert.equal(options.execution, "execute");
+  assert.equal(options.appearance, "interaction-only");
+  assert.equal(request.turnstileToken, "fresh-ux-token");
+  assert.equal(removed, 7);
+});
+
+
+test("accepted form without confirmed consent receipt never loads Google Ads", async (t) => {
+  const { w, d, run } = fixture(t, ux.replace('{{lang}}', 'en'), "https://vickand.com/ux/?utm_source=google&utm_medium=cpc");
+  let body;
+  w.fetch = async (_url, init) => { body = JSON.parse(init.body); return { ok: true, json: async () => ({ ok: true }) }; };
+  run("src/scripts/common/forms.js");
+  run("src/scripts/ux/ads-conversion.js");
+  d.getElementById("ux-ad-allow").click();
+  const form = fillUxLead(d);
+  submit(w, form);
+  await settle();
+  assert.ok(form.classList.contains("is-done"));
+  assert.equal(body.adsConsent.version, "2026-12-24-v1");
+  assert.equal(body.adsConsent.locale, "en");
+  assert.equal(w.gtag, undefined);
+});
+
+
+test("consent chip yields to UX form typing on small screens", (t) => {
+  const { d, run } = fixture(t, ux, "https://vickand.com/ux/?utm_source=google&utm_medium=cpc");
+  run("src/scripts/ux/ads-conversion.js");
+  d.getElementById("ux-req-msg").focus();
+  assert.equal(d.body.classList.contains("ux-ad-typing"), true);
+  d.getElementById("ux-req-help").focus();
+  assert.equal(d.body.classList.contains("ux-ad-typing"), false);
 });

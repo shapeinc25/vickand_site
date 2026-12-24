@@ -1335,19 +1335,21 @@
   border: 1px solid var(--border-default);
   border-radius: 16px;
 }
-/* Thin first-in-flow consent strip above the logo; it scrolls away normally. */
-body:has(> .ux-ad-consent:not([hidden])) { overflow-x: clip; }
-.ux-ad-consent:not([hidden]) + .site-header {
-  position: sticky;
-  top: 0;
-}
-.ux-ad-consent:not([hidden]) + .site-header + .view { margin-top: 0; }
+/* Compact floating consent chip, placed centrally at the bottom of the screen.
+   Reserve scrolling space so links and form controls can be brought above it. */
+body:has(> .ux-ad-consent:not([hidden])) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+html:has(> body > .ux-ad-consent:not([hidden])) { scroll-padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
 .ux-ad-consent:not([hidden]) {
+  position: fixed;
+  z-index: 980;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
   display: block;
   width: fit-content;
   max-width: calc(100% - 24px);
   box-sizing: border-box;
-  margin: 8px auto 0;
+  margin: 0;
   padding: 5px 6px 5px 12px;
   border: 1px solid color-mix(in srgb, var(--text-primary) 29%, var(--surface-default));
   border-radius: var(--radius-lg);
@@ -1389,18 +1391,27 @@ body:has(> .ux-ad-consent:not([hidden])) { overflow-x: clip; }
 }
 @media (max-width: 660px) {
   .ux-ad-consent:not([hidden]) {
+    left: 12px;
+    right: 12px;
+    transform: none;
     width: auto;
     max-width: 100%;
-    margin: 8px 12px 0;
+    margin: 0;
     padding: 7px 10px 5px;
     font-size: 13px;
     line-height: 18px;
   }
+  body:has(> .ux-ad-consent:not([hidden])) { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
+  html:has(> body > .ux-ad-consent:not([hidden])) { scroll-padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
+  /* Do not obstruct the keyboard or input controls while a visitor types. */
+  body.ux-ad-typing > .ux-ad-consent { visibility: hidden; pointer-events: none; }
   .ux-ad-consent-inner { flex-direction: column; align-items: stretch; gap: 4px; }
   .ux-ad-consent-actions { justify-content: flex-end; gap: 8px; }
   .ux-ad-consent-actions button { min-height: 44px; min-width: 90px; }
   .footer-links:has(#ux-ad-settings:not([hidden])) { flex-wrap: wrap; justify-content: center; }
 }
+.ux-challenge:empty { display: none; }
+.ux-challenge:not(:empty) { width: 100%; display: flex; justify-content: center; }
 .ux-req-f {
   width: 100%;
   display: flex;

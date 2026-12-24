@@ -31,11 +31,11 @@ function loadTurnstile() {
   return turnstileScript;
 }
 
-async function releaseToken(form) {
+async function formChallengeToken(form, action) {
   const sitekey = form.dataset.turnstileSitekey;
   if (!sitekey) return "";
   const turnstile = await loadTurnstile();
-  const container = form.querySelector(".soon-challenge");
+  const container = form.querySelector(".soon-challenge, .ux-challenge");
   let widget, timeout;
   try {
     return await new Promise((resolve, reject) => {
@@ -46,12 +46,12 @@ async function releaseToken(form) {
       timeout = setTimeout(fail, 120000);
       widget = turnstile.render(container, {
         sitekey,
-        action: "release_subscribe",
+        action,
         execution: "execute",
         appearance: "interaction-only",
         size: form.getBoundingClientRect().width < 300 ? "compact" : "flexible",
         language: document.documentElement.lang,
-        theme: "light",
+        theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
         "response-field": false,
         callback: resolve,
         "error-callback": fail,
@@ -394,8 +394,14 @@ function configureForm(form, kind) {
       website: data.website || "",
       locale: document.documentElement.lang,
     };
-    if (kind === "contact")
+    if (kind === "contact") {
       Object.assign(payload, { name: data.name, help: data.help, link: data.link || "", message: data.message || "" });
+      if (measureUxLead) {
+        const detail = {};
+        window.dispatchEvent(new CustomEvent("vickand:ux-lead-consent", { detail }));
+        if (detail.receipt) payload.adsConsent = detail.receipt;
+      }
+    }
     if (kind === "support") Object.assign(payload, { name: data.name, issue: data.issue, details: data.details });
     if (kind === "waitlist")
       Object.assign(payload, {
@@ -420,10 +426,10 @@ function configureForm(form, kind) {
     let timeout;
     try {
       let requestBody = body;
-      if (waitlistEmail && form.dataset.turnstileSitekey) {
-        setStatus(t("Checking for bots…"));
-        const token = await releaseToken(form).catch(() => {
-          throw new Error(t("Bot check failed. Please try again."));
+      if ((waitlistEmail || kind === "contact") && form.dataset.turnstileSitekey) {
+        setStatus(t(waitlistEmail ? "Checking for bots…" : "Verifying your request…"));
+        const token = await formChallengeToken(form, waitlistEmail ? "release_subscribe" : "ux_contact").catch(() => {
+          throw new Error(t(waitlistEmail ? "Bot check failed. Please try again." : "Couldn’t verify your request. Please try again or email support@vickand.com."));
         });
         requestBody = JSON.stringify({ ...payload, turnstileToken: token });
         setStatus("");
@@ -437,7 +443,7 @@ function configureForm(form, kind) {
         signal: controller.signal,
       });
       const result = await response.json().catch(() => ({}));
-      if (waitlistEmail && result.error === "challenge") throw new Error(t("Bot check failed. Please try again."));
+      if ((waitlistEmail || kind === "contact") && result.error === "challenge") throw new Error(t(waitlistEmail ? "Bot check failed. Please try again." : "Couldn’t verify your request. Please try again or email support@vickand.com."));
       if (waitlistEmail && result.error === "opted-out")
         throw new Error(t("This address has opted out. Contact support to subscribe again."));
       if (waitlistEmail && !response.ok) throw new Error(t("We couldn’t subscribe you. Please try again."));
@@ -448,8 +454,8 @@ function configureForm(form, kind) {
             : t("Your message was not sent. Please try again or email support@vickand.com."),
         );
       if (openedSupportSession !== supportSession) return;
-      if (measureUxLead) {
-        window.dispatchEvent(new CustomEvent("vickand:ux-lead-confirmed", { detail: { requestId } }));
+      if (measureUxLead && result.adsMeasurementRecorded === true) {
+        window.dispatchEvent(new CustomEvent("vickand:ux-lead-confirmed", { detail: { requestId, recorded: true } }));
       }
       previous = "";
       requestId = "";

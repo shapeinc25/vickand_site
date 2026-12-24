@@ -32,7 +32,7 @@ const welcomeCopy = {
   },
 };
 
-export async function verifyReleaseChallenge(token, env, verifyFetch = fetch) {
+export async function verifyFormChallenge(token, env, verifyFetch = fetch, expectedAction) {
   if (typeof token !== "string" || !token || token.length > 2048) return false;
   const response = await verifyFetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
@@ -43,9 +43,13 @@ export async function verifyReleaseChallenge(token, env, verifyFetch = fetch) {
   const result = await response.json();
   return (
     result.success === true &&
-    result.action === "release_subscribe" &&
+    result.action === expectedAction &&
     result.hostname === new URL(env.SITE_URL || site.origin).hostname
   );
+}
+
+export function verifyReleaseChallenge(token, env, verifyFetch = fetch) {
+  return verifyFormChallenge(token, env, verifyFetch, "release_subscribe");
 }
 
 async function countActive(contacts, segmentId, newContactId) {

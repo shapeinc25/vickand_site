@@ -56,7 +56,7 @@
             "title": "Hosting and email delivery",
             "paragraphs": [
               "Vercel hosts the website and processes connection and request information such as IP addresses, requested pages, timestamps and browser/request details to serve and protect it. Resend handles submitted form details and email delivery to our designated team mailbox. The form code records request type, delivery status and email delivery identifiers in operational logs.",
-              "Cloudflare proxies website traffic before it reaches Vercel, providing network delivery and protection. It processes IP addresses and HTTP request data, including data sent through the website forms as it passes through the service. Cloudflare Turnstile uses technical information about your browser and connection to check the release-news form for automated requests.",
+              "Cloudflare proxies website traffic before it reaches Vercel, providing network delivery and protection. It processes IP addresses and HTTP request data, including data sent through the website forms as it passes through the service. Cloudflare Turnstile uses technical information about your browser and connection to check the release-news and UX request forms for automated requests.",
               "If support email forwarding is enabled, Resend also receives support email and forwards its sender details, message and included attachments to our team. Our mailbox provider processes the resulting correspondence. Authorized people handling your request can access the relevant information. We may also share information with authorities when a binding legal requirement applies, or where lawfully necessary to address abuse or establish, exercise or defend legal claims.",
               "Providers process service data under their data-processing arrangements and may separately act as controllers for certain security, account or service-generated data under their own privacy notices.",
               "Google Ads provides optional advertising conversion measurement and may process ad-click identifiers, technical connection and device data, cookies and a successful-request event. It does not receive form contents from our implementation. See Google’s privacy information below."
@@ -106,6 +106,10 @@
               {
                 "label": "Google Ads data protection information",
                 "href": "https://business.safety.google/adsprocessorterms/"
+              },
+              {
+                "label": "How Google uses personal information",
+                "href": "https://business.safety.google/privacy/"
               }
             ]
           },
@@ -114,7 +118,7 @@
             "title": "Browser storage and preferences",
             "paragraphs": [
               "The site uses temporary browser session storage to carry your reading position across a language switch. We clear that entry when the next page loads. Mini-game state stays in page memory. Fonts and artwork are served from the site.",
-              "On a visit from a Google ad, a small optional panel offers consent to advertising conversion measurement. If you agree and your request is successfully accepted, we load the Google Ads tag to report one conversion. Google may use advertising cookies, click identifiers, IP address and technical browser data for measurement. We do not send your name, email or project details to Google Ads. We do not enable personalized advertising or general website analytics through this tag. Declining does not affect the form. Your choice is saved locally for up to 180 days; you may change it using Cookie settings in the UX page footer. You can remove advertising cookies through your browser’s site-data controls and contact us about withdrawing your consent.",
+              "On a visit from a Google ad, a small optional panel offers consent to advertising conversion measurement. If you agree and your request is successfully accepted, we load the Google Ads tag to report one conversion. Google may use advertising cookies, click identifiers, IP address and technical browser data for measurement. We do not send your name, email or project details to Google Ads. We do not enable personalized advertising or general website analytics through this tag. If measurement is allowed and a request is accepted, we retain the consent version, language and time alongside the corresponding request to demonstrate consent. Declining does not affect the form. Your choice is saved locally for up to 180 days; you may change it using Cookie settings in the UX page footer. You can remove advertising cookies through your browser’s site-data controls and contact us about withdrawing your consent.",
               "You can remove locally saved settings through your browser’s site-data controls. Clearing them resets the saved preferences. The site can also read your browser or device settings to adapt language and reduce demanding animations."
             ]
           },
@@ -136,7 +140,7 @@
               "You can object to processing based on legitimate interests because of your particular situation. You can object to direct marketing at any time, and we will stop processing your data for that marketing. Withdrawing consent does not affect processing that was lawful before withdrawal. Withdrawal is as easy as emailing {{supportEmail}}; no account is needed.",
               "Send rights requests to {{supportEmail}}. We may need proportionate information to verify your identity. We respond without undue delay, normally within one month; the GDPR allows an extension for certain complex or numerous requests, which we will explain within that first month. We will explain any lawful limitation or refusal and your complaint and judicial-remedy rights.",
               "You may complain to Bulgaria’s Commission for Personal Data Protection (CPDP), or another competent supervisory authority, including in the EU country where you habitually live or work or where the alleged infringement occurred. CPDP’s official filing instructions are linked below. You do not need to contact us first.",
-              "You can decline the optional measurement checkbox without affecting delivery of your request. For questions or to withdraw consent regarding earlier measurement, contact {{supportEmail}}."
+              "You can decline optional advertising measurement without affecting delivery of your request. For questions or to withdraw consent regarding earlier measurement, contact {{supportEmail}}."
             ],
             "links": [
               {
@@ -275,7 +279,7 @@
             "title": "Хостинг и доставка почты",
             "paragraphs": [
               "Сайт размещён на Vercel. Провайдер обрабатывает данные соединения и запросов, например IP-адреса, запрошенные страницы, время и сведения о браузере и запросе, чтобы обеспечивать работу и защиту сайта. Resend обрабатывает данные из форм и доставляет письма в рабочий почтовый ящик команды. Код форм записывает в технические журналы тип запроса, статус доставки и идентификаторы почтовой доставки.",
-              "Cloudflare проксирует трафик сайта перед Vercel, обеспечивая сетевую доставку и защиту. Сервис обрабатывает IP-адреса и данные HTTP-запросов, включая данные форм при их прохождении через сервис. Cloudflare Turnstile использует техническую информацию о браузере и подключении, чтобы проверить форму подписки на автоматические запросы.",
+              "Cloudflare проксирует трафик сайта перед Vercel, обеспечивая сетевую доставку и защиту. Сервис обрабатывает IP-адреса и данные HTTP-запросов, включая данные форм при их прохождении через сервис. Cloudflare Turnstile использует техническую информацию о браузере и подключении, чтобы проверять формы подписки и UX-заявок на автоматические запросы.",
               "Если включена переадресация почты поддержки, Resend также получает письма поддержки и пересылает команде данные отправителя, сообщение и вложения. Наш почтовый провайдер обрабатывает эту переписку. Доступ к нужным сведениям имеют уполномоченные лица, работающие с обращением. Мы также можем передать данные органам власти при обязательном требовании закона либо когда это правомерно необходимо для противодействия злоупотреблениям или предъявления, осуществления и защиты правовых требований.",
               "Провайдеры обрабатывают сервисные данные в рамках своих соглашений об обработке. Для некоторых данных безопасности, учётной записи или данных, создаваемых сервисом, они могут отдельно выступать контролёрами в соответствии со своими уведомлениями о конфиденциальности.",
               "Google Ads предоставляет необязательное измерение рекламных конверсий и может обрабатывать идентификаторы кликов, технические данные соединения и устройства, cookie и событие успешной заявки. Наша реализация не передаёт Google содержимое формы. Ниже приведена информация Google о конфиденциальности."
@@ -325,6 +329,10 @@
               {
                 "label": "Защита данных в Google Ads",
                 "href": "https://business.safety.google/adsprocessorterms/"
+              },
+              {
+                "label": "Как Google использует персональные данные",
+                "href": "https://business.safety.google/privacy/"
               }
             ]
           },
@@ -333,7 +341,7 @@
             "title": "Хранение в браузере и настройки",
             "paragraphs": [
               "При смене языка сайт временно сохраняет позицию прокрутки в хранилище текущей сессии браузера. Запись удаляется при загрузке следующей страницы. Состояние мини-игр остаётся в памяти страницы. Шрифты и графика загружаются с сайта.",
-              "При переходе по рекламе Google небольшая панель предлагает дать необязательное согласие на измерение рекламной конверсии. Если вы согласились и заявка успешно принята, мы загружаем тег Google Ads и передаём событие конверсии. Google может использовать рекламные cookie, идентификаторы кликов, IP-адрес и технические данные браузера для измерения. Имя, email и сведения о проекте мы не передаём в Google Ads. Этот тег не используется для персонализированной рекламы или общей аналитики сайта. Отказ не влияет на отправку формы. Выбор сохраняется локально до 180 дней; его можно изменить в настройках cookie внизу страницы UX. Рекламные cookie можно удалить в настройках данных сайтов браузера и связаться с нами по поводу отзыва согласия.",
+              "При переходе по рекламе Google небольшая панель предлагает дать необязательное согласие на измерение рекламной конверсии. Если вы согласились и заявка успешно принята, мы загружаем тег Google Ads и передаём событие конверсии. Google может использовать рекламные cookie, идентификаторы кликов, IP-адрес и технические данные браузера для измерения. Имя, email и сведения о проекте мы не передаём в Google Ads. Этот тег не используется для персонализированной рекламы или общей аналитики сайта. Если измерение разрешено и заявка принята, мы сохраняем версию согласия, язык и время вместе с соответствующей заявкой для подтверждения согласия. Отказ не влияет на отправку формы. Выбор сохраняется локально до 180 дней; его можно изменить в настройках cookie внизу страницы UX. Рекламные cookie можно удалить в настройках данных сайтов браузера и связаться с нами по поводу отзыва согласия.",
               "Сохранённые настройки можно удалить через управление данными сайтов в браузере. Это сбросит сохранённый выбор. Сайт также может учитывать настройки браузера или устройства, чтобы выбрать язык и уменьшить нагрузку от анимаций."
             ]
           },
@@ -494,7 +502,7 @@
             "title": "Хостинг і доставка пошти",
             "paragraphs": [
               "Сайт розміщено на Vercel. Провайдер обробляє дані з’єднання й запитів, наприклад IP-адреси, запитані сторінки, час і відомості про браузер та запит, щоб забезпечувати роботу й захист сайту. Resend обробляє дані з форм і доставляє листи до визначеної поштової скриньки команди. Код форм записує до технічних журналів тип запиту, статус доставки та ідентифікатори поштової доставки.",
-              "Cloudflare проксіює трафік сайту перед Vercel, забезпечуючи мережеву доставку й захист. Сервіс обробляє IP-адреси та дані HTTP-запитів, зокрема дані форм під час їх проходження через сервіс. Cloudflare Turnstile використовує технічну інформацію про браузер і з’єднання, щоб перевірити форму підписки на автоматичні запити.",
+              "Cloudflare проксіює трафік сайту перед Vercel, забезпечуючи мережеву доставку й захист. Сервіс обробляє IP-адреси та дані HTTP-запитів, зокрема дані форм під час їх проходження через сервіс. Cloudflare Turnstile використовує технічну інформацію про браузер і з’єднання, щоб перевіряти форми підписки й UX-заявок на автоматичні запити.",
               "Якщо ввімкнено пересилання пошти підтримки, Resend також отримує листи підтримки й пересилає команді дані відправника, повідомлення та вкладення. Наш поштовий провайдер обробляє це листування. Доступ до потрібних відомостей мають уповноважені особи, які працюють зі зверненням. Ми також можемо передати дані органам влади за обов’язковою вимогою закону або коли це правомірно потрібно для протидії зловживанням чи пред’явлення, здійснення і захисту правових вимог.",
               "Провайдери обробляють сервісні дані в межах своїх угод про обробку. Для деяких даних безпеки, облікового запису чи даних, створених сервісом, вони можуть окремо виступати контролерами відповідно до власних повідомлень про конфіденційність.",
               "Google Ads надає необов’язкове вимірювання рекламних конверсій і може обробляти ідентифікатори кліків, технічні дані з’єднання й пристрою, cookie та подію успішної заявки. Наша реалізація не передає Google вміст форми. Нижче наведено інформацію Google про конфіденційність."
@@ -544,6 +552,10 @@
               {
                 "label": "Захист даних у Google Ads",
                 "href": "https://business.safety.google/adsprocessorterms/"
+              },
+              {
+                "label": "Як Google використовує персональні дані",
+                "href": "https://business.safety.google/privacy/"
               }
             ]
           },
@@ -552,7 +564,7 @@
             "title": "Зберігання у браузері та налаштування",
             "paragraphs": [
               "Під час зміни мови сайт тимчасово зберігає позицію прокручування у сховищі поточної сесії браузера. Запис видаляється, коли завантажується наступна сторінка. Стан мініігор залишається в пам’яті сторінки. Шрифти й графіка завантажуються із сайту.",
-              "При переході за рекламою Google невелика панель пропонує надати необов’язкову згоду на вимірювання рекламної конверсії. Якщо ви погодилися й заявку успішно прийнято, ми завантажуємо тег Google Ads і передаємо подію конверсії. Google може використовувати рекламні файли cookie, ідентифікатори кліків, IP-адресу й технічні дані браузера для вимірювання. Ім’я, email та відомості про проєкт ми не передаємо в Google Ads. Цей тег не використовується для персоналізованої реклами або загальної аналітики сайту. Відмова не впливає на надсилання форми. Вибір зберігається локально до 180 днів; його можна змінити в налаштуваннях cookie внизу сторінки UX. Рекламні cookie можна видалити в налаштуваннях даних сайтів браузера та звернутися до нас щодо відкликання згоди.",
+              "При переході за рекламою Google невелика панель пропонує надати необов’язкову згоду на вимірювання рекламної конверсії. Якщо ви погодилися й заявку успішно прийнято, ми завантажуємо тег Google Ads і передаємо подію конверсії. Google може використовувати рекламні файли cookie, ідентифікатори кліків, IP-адресу й технічні дані браузера для вимірювання. Ім’я, email та відомості про проєкт ми не передаємо в Google Ads. Цей тег не використовується для персоналізованої реклами або загальної аналітики сайту. Якщо вимірювання дозволене й заявку прийнято, ми зберігаємо версію згоди, мову й час разом із відповідною заявкою для підтвердження згоди. Відмова не впливає на надсилання форми. Вибір зберігається локально до 180 днів; його можна змінити в налаштуваннях cookie внизу сторінки UX. Рекламні cookie можна видалити в налаштуваннях даних сайтів браузера та звернутися до нас щодо відкликання згоди.",
               "Збережені налаштування можна видалити через керування даними сайтів у браузері. Це скине збережений вибір. Сайт також може враховувати налаштування браузера або пристрою, щоб вибрати мову й зменшити навантаження від анімацій."
             ]
           },

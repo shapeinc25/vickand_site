@@ -11,6 +11,7 @@ const port = Number(process.env.VICKAND_QA_PORT || 4179);
 let scenario = "success";
 const receipts = [];
 const subscribers = new Map();
+const usedUxTokens = new Set();
 const env = {
   SITE_URL: `http://127.0.0.1:${port}/`,
   RESEND_API_KEY: "qa-mock-only",
@@ -44,12 +45,13 @@ const contacts = {
 const handler = createFormsHandler({
   env,
   logger: { info() {}, error() {} },
-  verifyFetch: async (_url, { body }) =>
-    Response.json({
-      success: body.get("response") === "qa-challenge-token",
-      action: "release_subscribe",
-      hostname: "127.0.0.1",
-    }),
+  verifyFetch: async (_url, { body }) => {
+    const token = body.get("response");
+    const ux = /^qa-ux-challenge-token(?:-\d+)?$/.test(token);
+    const success = ux ? !usedUxTokens.has(token) : token === "qa-challenge-token";
+    if (ux) usedUxTokens.add(token);
+    return Response.json({ success, action: ux ? "ux_contact" : "release_subscribe", hostname: "127.0.0.1" });
+  },
   client: () => ({
     contacts,
     emails: {

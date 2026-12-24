@@ -4,6 +4,7 @@ import { createFormsHandler } from "../server/forms.js";
 
 const valid = {
   kind: "contact",
+  turnstileToken: "valid-ux-token",
   name: "Site test",
   email: "delivered@resend.dev",
   help: "Game UX",
@@ -12,6 +13,7 @@ const valid = {
 };
 const config = {
   SITE_URL: "https://vickand.com/",
+  TURNSTILE_SECRET: "test-secret-not-a-real-key",
   RESEND_API_KEY: "test-not-a-real-key",
   RESEND_FROM_EMAIL: "Vickand <notifications@vickand.com>",
   CONTACT_TO_EMAIL: "delivered@resend.dev",
@@ -29,12 +31,16 @@ function request(body = valid, headers = {}, method = "POST") {
     ...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}),
   });
 }
-function fixture(result = { data: { id: "email-1" }, error: null }, overrides = {}) {
+const validTurnstile = async (_url, { body }) => Response.json({
+  success: body.get("response") === "valid-ux-token", action: "ux_contact", hostname: "vickand.com"
+});
+function fixture(result = { data: { id: "email-1" }, error: null }, overrides = {}, verifyFetch = validTurnstile) {
   const calls = [],
     logger = { error() {}, info() {} };
   const handler = createFormsHandler({
     env: { ...config, ...overrides },
     logger,
+    verifyFetch,
     client: () => ({
       emails: {
         async send(...args) {
@@ -95,6 +101,7 @@ test("Resend rejections and transport failures remain retryable failures", async
   assert.equal((await handler(request())).status, 503);
   const offline = createFormsHandler({
     env: config,
+    verifyFetch: validTurnstile,
     logger: { error() {} },
     client: () => ({
       emails: {
@@ -135,4 +142,41 @@ test("support requests use a fixed recipient and validated issue without requiri
   assert.equal(calls[1][0].template.variables.MESSAGE, "Not provided");
   assert.equal((await handler(request({ ...body, details: "a".repeat(1801) }))).status, 400);
   assert.equal(calls.length, 2);
+});
+
+
+test("UX request requires a fresh valid Turnstile token for the exact action and hostname", async () => {
+  const used = new Set();
+  const { handler, calls } = fixture(undefined, {}, async (_url, { body }) => {
+    const token = body.get("response");
+    const success = !used.has(token) && ["fresh", "wrong-action", "wrong-host"].includes(token);
+    used.add(token);
+    return Response.json({ success, action: token === "wrong-action" ? "release_subscribe" : "ux_contact", hostname: token === "wrong-host" ? "evil.example" : "vickand.com" });
+  });
+  for (const token of [undefined, "invalid", "wrong-action", "wrong-host"]) {
+    assert.equal((await handler(request({ ...valid, turnstileToken: token }))).status, 403);
+  }
+  assert.equal(calls.length, 0);
+  assert.equal((await handler(request({ ...valid, turnstileToken: "fresh" }))).status, 200);
+  assert.equal((await handler(request({ ...valid, turnstileToken: "fresh" }))).status, 403);
+  assert.equal(calls.length, 1);
+  const noSecret = fixture(undefined, { TURNSTILE_SECRET: "" });
+  assert.equal((await noSecret.handler(request())).status, 503);
+  assert.equal(noSecret.calls.length, 0);
+  const offline = fixture(undefined, {}, async () => { throw new Error("offline"); });
+  assert.equal((await offline.handler(request())).status, 503);
+  assert.equal(offline.calls.length, 0);
+});
+
+
+test("consent metadata is retained only for an accepted, bot-verified lead", async () => {
+  const { handler, calls } = fixture();
+  const consent = { version: "2026-12-24-v1", locale: "ru", consentedAt: new Date().toISOString() };
+  const response = await handler(request({ ...valid, adsConsent: consent }));
+  assert.deepEqual(await response.json(), { ok: true, adsMeasurementRecorded: true });
+  assert.equal(calls[0][0].headers["X-Vickand-Ads-Consent"], `allow; version=2026-12-24-v1; language=ru; selected=${consent.consentedAt}`);
+  assert.deepEqual(await (await handler(request({ ...valid, adsConsent: { ...consent, locale: "invalid\r\n" } }))).json(), { ok: true });
+  assert.equal(calls[1][0].headers, undefined);
+  assert.deepEqual(await (await handler(request())).json(), { ok: true });
+  assert.equal(calls[2][0].headers, undefined);
 });

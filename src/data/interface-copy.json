@@ -88,7 +88,9 @@
     "Allow": "Разрешить",
     "Cookie settings": "Настройки cookie",
     "Allow Google Ads cookies to measure ad-driven requests?": "Разрешить cookie Google Ads для учёта заявок из рекламы?",
-    "Details": "Подробнее"
+    "Details": "Подробнее",
+    "Verifying your request…": "Проверяем вашу заявку…",
+    "Couldn’t verify your request. Please try again or email support@vickand.com.": "Не удалось проверить заявку. Попробуйте ещё раз или напишите на support@vickand.com."
   },
   "uk": {
     "Website Privacy Policy": "Політика конфіденційності сайту",
@@ -178,6 +180,8 @@
     "Allow": "Дозволити",
     "Cookie settings": "Налаштування cookie",
     "Allow Google Ads cookies to measure ad-driven requests?": "Дозволити cookie Google Ads для обліку заявок з реклами?",
-    "Details": "Докладніше"
+    "Details": "Докладніше",
+    "Verifying your request…": "Перевіряємо вашу заявку…",
+    "Couldn’t verify your request. Please try again or email support@vickand.com.": "Не вдалося перевірити заявку. Спробуйте ще раз або напишіть на support@vickand.com."
   }
 }
