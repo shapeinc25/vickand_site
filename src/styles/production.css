@@ -789,3 +789,57 @@ html[data-motion="paused"] .hero-morph {
     transition-duration: 85ms;
   }
 }
+
+/* Floating link to "Make a tree": the night sky of that page, with its gold star */
+.make-tree-fab {
+  position: fixed;
+  z-index: 970; /* under the cookie chip (980) and the support pop-up (1000) */
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px 0 16px;
+  border: 1px solid rgba(255, 240, 223, 0.28);
+  border-radius: 999px;
+  background: linear-gradient(160deg, #10123f, #2f1f68 55%, #6a3a83);
+  box-shadow: 0 8px 26px rgba(20, 18, 60, 0.4);
+  color: #fff0df;
+  font: 600 17px/20px var(--font-body);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.make-tree-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(20, 18, 60, 0.55);
+}
+.make-tree-fab:focus-visible {
+  outline: 3px solid #ffc861;
+  outline-offset: 2px;
+}
+.make-tree-fab svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+.make-tree-fab .star {
+  fill: #ffc861;
+}
+/* the end of the page keeps room for the button, so it never covers the footer links */
+.site-footer {
+  margin-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+/* on narrow screens the cookie chip takes the whole bottom edge, so the button moves above it */
+@media (max-width: 900px) {
+  body:has(> .ux-ad-consent:not([hidden])) .make-tree-fab {
+    bottom: calc(122px + env(safe-area-inset-bottom));
+  }
+}
+@media print {
+  .make-tree-fab {
+    display: none;
+  }
+}

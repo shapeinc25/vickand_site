@@ -91,6 +91,7 @@ export function generatePages(root, { development = false, turnstileSiteKey = ""
         robots: page.noindex ? "noindex,follow" : "index,follow",
         homeUrl: routeFor("", lang),
         uxUrl: routeFor("ux", lang),
+        makeTreeUrl: "https://make-tree.vickand.com" + routeFor("", lang),
         alternateUrl: routeFor(page.kind === "ux" ? "" : "ux", lang),
         toggleLabel: html(t(page.kind === "ux" ? "Go to Apps & Games" : "Go to UX & Design")),
         publisherName: html(site.publisher.name),
@@ -220,7 +221,8 @@ export function generatePages(root, { development = false, turnstileSiteKey = ""
         };
         if (aliases[href]) href = aliases[href];
         else if (href === "https://shapemania.vickand.com/" && lang !== "en") href += lang;
-        else if (href === "#" && $(n).hasClass("btn")) href = page.kind === "ux" ? "#ux-req" : routeFor("ux", lang) + "#ux-req";
+        else if (href === "#" && $(n).hasClass("btn"))
+          href = page.kind === "ux" ? "#ux-req" : routeFor("ux", lang) + "#ux-req";
         else if (/^\/(privacy|terms|support|email-preferences)\/$/.test(href))
           href = routeFor(href.split("/")[1], lang);
         $(n).attr("href", href);
