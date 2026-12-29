@@ -101,7 +101,8 @@ for (const page of pages) {
     assert($(element).find('[name="website"]').length === 1, "form needs its spam honeypot");
   });
   const localPath = (route) => (page.lang === "en" ? `/${route}/` : `/${page.lang}/${route}/`);
-  assert($(".sup-head a").attr("href") === localPath("privacy"), "support dialog needs a local privacy link");
+  if (page.kind !== "puzzle")
+    assert($(".sup-head a").attr("href") === localPath("privacy"), "support dialog needs a local privacy link");
   if (page.kind === "ux") {
     assert(!$(`.ux-req-head a[href="${localPath("privacy")}"]`).length, "UX enquiry intro must omit the privacy link");
     assert($('#ux-req-msg[minlength="100"]').length === 1, "UX enquiry needs the project description minimum");

@@ -24,14 +24,19 @@
     }
   ],
   "copy": {
-    "en": {},
+    "en": {
+      "puzzleTitle": "Impossible puzzle — Vickand",
+      "puzzleDescription": "A free one-page puzzle with a five-minute clock. Turn the circles, bring six petals to the middle, use as few moves as you can."
+    },
     "ru": {
       "appsTitle": "Vickand — приложения, игры и продуманный дизайн",
       "uxTitle": "UX и дизайн приложений и игр — Vickand",
       "appsDescription": "Shape Mania, DayDraft, Flying Ladders и Kinetwo: независимые приложения, игры и дизайн цифровых продуктов от Vickand.",
       "uxDescription": "UX-аудит, пользовательские сценарии, интерфейсы и брендинг приложений и игр. Бесплатная первичная оценка и согласованная стоимость до начала платной работы.",
       "legalUpdated": "Обновлено: 27 ноября 2026 года",
-      "privacyUpdated": "Обновлено: 8 декабря 2026 года"
+      "privacyUpdated": "Обновлено: 8 декабря 2026 года",
+      "puzzleTitle": "Невозможная головоломка — Vickand",
+      "puzzleDescription": "Бесплатная головоломка на пять минут. Поворачивайте круги, соберите шесть лепестков в центре и сделайте как можно меньше ходов."
     },
     "uk": {
       "appsTitle": "Vickand — застосунки, ігри та продуманий дизайн",
@@ -39,7 +44,9 @@
       "appsDescription": "Shape Mania, DayDraft, Flying Ladders і Kinetwo: незалежні застосунки, ігри та дизайн цифрових продуктів від Vickand.",
       "uxDescription": "UX-аудит, користувацькі сценарії, інтерфейси та брендинг застосунків та ігор. Безкоштовна первинна оцінка й узгоджена вартість до початку платної роботи.",
       "legalUpdated": "Оновлено: 27 листопада 2026 року",
-      "privacyUpdated": "Оновлено: 8 грудня 2026 року"
+      "privacyUpdated": "Оновлено: 8 грудня 2026 року",
+      "puzzleTitle": "Неможлива головоломка — Vickand",
+      "puzzleDescription": "Безкоштовна головоломка на п’ять хвилин. Повертайте кола, зберіть шість пелюсток у центрі та зробіть якомога менше ходів."
     }
   }
 }

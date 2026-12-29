@@ -1,0 +1,389 @@
+@import "./pages/apps/01-block-1.css";
+@import "./base/02-tokens.css";
+@import "./base/29-block-9.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--surface-default);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--text-primary);
+  font: 400 18px/28px var(--font-body);
+}
+.puzzle {
+  --board: min(100vw - 16px, 50svh);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 480px);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 24px max(16px, env(safe-area-inset-bottom));
+}
+.puzzle h1,
+.puzzle p,
+.puzzle dl,
+.puzzle dd {
+  margin: 0;
+}
+.puzzle-home {
+  width: 48px;
+  border-radius: 50%;
+}
+.puzzle-home img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.puzzle-mark {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  right: 24px;
+  width: 19px;
+  fill: currentColor;
+}
+.puzzle h1 {
+  display: flex;
+  align-items: center;
+  max-width: 8.5em;
+  min-height: 2.08em;
+  margin-top: 12px;
+  font: 400 clamp(32px, 5.6svh, 46px) / 1.04 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.puzzle-board {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: var(--board);
+  height: var(--board);
+  margin: 12px -16px 0;
+}
+.puzzle-board svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-state="play"] .puzzle-board svg {
+  cursor: grab;
+  touch-action: none;
+}
+[data-state="play"] .puzzle-board svg:active {
+  cursor: grabbing;
+}
+.puzzle-board :is(.track, .time, .edge, .focus, .grid path, .aim path) {
+  fill: none;
+}
+.puzzle-board .track {
+  stroke: var(--text-primary);
+  stroke-opacity: 0.18;
+}
+.puzzle-board .time {
+  stroke: var(--text-primary);
+  stroke-width: 3.2;
+}
+.puzzle-board .grid path,
+.puzzle-board .spin path {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 0.9;
+  stroke-opacity: 0.36;
+}
+.puzzle-board .fill path,
+.puzzle-board .spin path.on {
+  fill: var(--text-primary);
+}
+.puzzle-board .paper {
+  fill: var(--surface-default);
+}
+.puzzle-board .edge {
+  stroke: var(--text-primary);
+  stroke-width: 2.6;
+}
+.puzzle-board .aim path {
+  stroke: var(--accent-hover);
+  stroke-width: 2.8;
+}
+.puzzle-board .aim,
+.puzzle-board .focus {
+  pointer-events: none;
+}
+.puzzle-board .focus {
+  stroke: var(--text-primary);
+  stroke-width: 1.6;
+  opacity: 0;
+}
+.puzzle-board .focus.on {
+  opacity: 0.7;
+}
+.puzzle-board [data-circle] {
+  fill: var(--surface-default);
+  stroke: var(--text-primary);
+  stroke-width: 1.6;
+  outline: none;
+}
+.puzzle-board [data-circle]:focus-visible {
+  fill: var(--accent-hover);
+  stroke: var(--accent-hover);
+  stroke-width: 9;
+}
+.puzzle-board .won {
+  stroke: var(--text-primary);
+  stroke-width: 0.9;
+  animation: bloom 0.5s both cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.puzzle-board .won-0 {
+  --petal: var(--orange-500);
+}
+.puzzle-board .won-1 {
+  --petal: var(--yellow-500);
+  animation-delay: 0.07s;
+}
+.puzzle-board .won-2 {
+  --petal: var(--green-500);
+  animation-delay: 0.14s;
+}
+.puzzle-board .won-3 {
+  --petal: var(--blue-500);
+  animation-delay: 0.21s;
+}
+.puzzle-board .won-4 {
+  --petal: var(--accent-hover);
+  animation-delay: 0.28s;
+}
+.puzzle-board .won-5 {
+  --petal: var(--purple-500);
+  animation-delay: 0.35s;
+}
+.puzzle-board .fill .won {
+  fill: var(--petal);
+}
+@keyframes bloom {
+  from {
+    fill: var(--text-primary);
+    transform: scale(0.8);
+  }
+}
+
+/* The shutter: 200 of the board's 222 units */
+#puzzle-disc {
+  position: absolute;
+  inset: 4.955%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-primary);
+  color: var(--surface-default);
+  font: 400 clamp(28px, 4.4svh, 44px) / 1 var(--font-display);
+  cursor: pointer;
+  transition:
+    transform 0.45s cubic-bezier(0.6, 0, 0.2, 1),
+    visibility 0s;
+}
+#puzzle-disc span {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+#puzzle-disc:not(:disabled):hover span {
+  transform: scale(1.08);
+}
+#puzzle-disc[aria-busy] span {
+  animation: wait 0.9s ease-in-out infinite alternate;
+}
+@keyframes wait {
+  to {
+    opacity: 0.35;
+  }
+}
+#puzzle-disc:disabled {
+  cursor: default;
+}
+body:is([data-state="play"], [data-state="solved"]) #puzzle-disc {
+  visibility: hidden;
+  transform: scale(0);
+  transition-delay: 0s, 0.45s;
+}
+
+.puzzle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+.puzzle-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.puzzle-stats dd {
+  font: 400 clamp(32px, 5svh, 44px) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.puzzle-stats dt {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+[data-state="start"] :is(.puzzle-stats, .puzzle-actions),
+[data-state="play"] .puzzle-actions,
+[data-state="over"] #puzzle-share {
+  display: none;
+}
+.puzzle-stats {
+  order: -1;
+}
+.puzzle-actions {
+  display: flex;
+  gap: 10px;
+  order: -1;
+}
+.puzzle-btn {
+  flex: 1;
+  min-height: 52px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--accent-hover);
+  color: #fff;
+  font: 500 18px/28px var(--font-body);
+  cursor: pointer;
+}
+.puzzle-btn:hover {
+  background: var(--accent-default);
+}
+.puzzle-btn-light {
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--border-default);
+  color: var(--text-primary);
+}
+.puzzle-btn-light:hover {
+  background: var(--accent-subtle);
+}
+.puzzle :is(a, button):focus-visible {
+  outline: 3px solid var(--accent-hover);
+  outline-offset: 3px;
+}
+.puzzle-status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+[data-state] .puzzle-noscript {
+  margin-top: 16px;
+}
+
+/* Short phone screens: the headline moves up beside the logo, so a round fits without scrolling */
+@media (max-height: 680px) and (max-width: 899px) {
+  .puzzle {
+    --board: min(100vw - 16px, 47svh);
+    padding-top: 12px;
+    padding-bottom: 10px;
+  }
+  .puzzle-home {
+    width: 44px;
+  }
+  .puzzle-mark {
+    top: 14px;
+    width: 17px;
+  }
+  .puzzle h1 {
+    margin: -48px 34px 0 60px;
+    font-size: 26px;
+  }
+  .puzzle-board {
+    margin-top: 6px;
+  }
+  .puzzle-info {
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .puzzle-btn {
+    min-height: 46px;
+    padding-block: 8px;
+  }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  .puzzle {
+    --board: min(100svh - 80px, 56vw, 860px);
+    display: grid;
+    grid-template: auto 1fr auto / minmax(0, 1fr) var(--board);
+    column-gap: clamp(24px, 4vw, 72px);
+    width: min(100%, 1480px);
+    padding: clamp(28px, 6svh, 64px) clamp(32px, 5.5vw, 80px);
+  }
+  .puzzle-home {
+    width: 60px;
+  }
+  .puzzle-mark {
+    top: calc(clamp(28px, 6svh, 64px) + 3px);
+    right: auto;
+    left: calc(clamp(32px, 5.5vw, 80px) + 80px);
+    width: 23px;
+  }
+  .puzzle h1 {
+    grid-area: 2 / 1;
+    align-self: end;
+    align-items: flex-end;
+    max-width: none;
+    margin: 0;
+    font-size: clamp(44px, min(6vw, 11svh), 92px);
+    line-height: 1;
+  }
+  .puzzle:lang(ru) h1,
+  .puzzle:lang(uk) h1 {
+    font-size: clamp(38px, min(4.5vw, 9svh), 64px);
+  }
+  .puzzle-board {
+    grid-area: 1 / 2 / 4 / 3;
+    align-self: center;
+    margin: 0;
+  }
+  .puzzle-info {
+    grid-area: 3 / 1;
+    gap: 32px;
+    margin-top: 24px;
+    font-size: 20px;
+  }
+  .puzzle-stats {
+    justify-content: flex-start;
+    gap: clamp(20px, 3vw, 44px);
+    order: 0;
+  }
+  .puzzle-stats dd {
+    font-size: clamp(38px, 4vw, 56px);
+  }
+  .puzzle-stats dt {
+    font-size: 16px;
+  }
+  .puzzle-actions {
+    order: 0;
+  }
+  .puzzle-btn {
+    flex: none;
+    padding-inline: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #puzzle-disc,
+  #puzzle-disc span,
+  .puzzle-board .won {
+    animation: none;
+    transition: none;
+  }
+}

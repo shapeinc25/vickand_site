@@ -828,18 +828,64 @@ html[data-motion="paused"] .hero-morph {
 .make-tree-fab .star {
   fill: #ffc861;
 }
+/* the same pill on the other side, for the puzzle at /impossiblepuzzle/ */
+.puzzle-fab {
+  position: fixed;
+  z-index: 970;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 20px 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: #2c2929;
+  box-shadow: 0 8px 26px rgba(44, 41, 41, 0.35);
+  color: #fff;
+  font: 600 17px/20px var(--font-body);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.puzzle-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(44, 41, 41, 0.5);
+}
+.puzzle-fab:focus-visible {
+  outline: 3px solid #8599e4;
+  outline-offset: 2px;
+}
+.puzzle-fab svg {
+  width: 28px;
+  height: 28px;
+}
+.puzzle-fab-short {
+  display: none;
+}
+@media (max-width: 560px) {
+  .puzzle-fab-long {
+    display: none;
+  }
+  .puzzle-fab-short {
+    display: inline;
+  }
+}
 /* the end of the page keeps room for the button, so it never covers the footer links */
 .site-footer {
   margin-bottom: calc(76px + env(safe-area-inset-bottom));
 }
 /* on narrow screens the cookie chip takes the whole bottom edge, so the button moves above it */
 @media (max-width: 900px) {
-  body:has(> .ux-ad-consent:not([hidden])) .make-tree-fab {
+  body:has(> .ux-ad-consent:not([hidden])) :is(.make-tree-fab, .puzzle-fab) {
     bottom: calc(122px + env(safe-area-inset-bottom));
   }
 }
 @media print {
-  .make-tree-fab {
+  .make-tree-fab,
+  .puzzle-fab {
     display: none;
   }
 }

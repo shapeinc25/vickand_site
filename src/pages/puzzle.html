@@ -1,0 +1,51 @@
+<!doctype html><html lang="{{lang}}" data-theme="light" data-page="puzzle"><head><!-- @include layout/head.html --></head><body data-state="start">
+<main id="main" class="puzzle">
+  <a class="puzzle-home" href="{{homeUrl}}" aria-label="Vickand home"><img src="assets/logos/mark-light.webp" alt="" width="136" height="136" loading="eager"></a>
+  <svg class="puzzle-mark" viewBox="0 0 100 230" aria-hidden="true"><path d="M46 95V58Q38 67 29 76Q19 84 8 90Q8 89 7 87Q6 86 4 84Q3 83 2 82Q8 80 14 76Q19 72 25 68Q30 64 35 59Q39 54 43 49H7V41H46V27H13V18H46V4H55V18H87V27H55V41H93V49H57Q62 56 69 62Q75 68 83 73Q90 79 98 82Q97 83 95 84Q94 86 93 87Q92 89 91 90Q85 86 78 82Q72 77 66 71Q60 65 55 58V95ZM9 224Q9 223 8 221Q7 220 6 218Q5 216 5 216Q20 214 27 206Q34 198 35 186H6V178H94V186H65V210Q65 212 65 213Q66 213 68 213H80Q83 213 84 212Q86 212 87 209Q88 206 88 201Q90 202 92 203Q95 204 97 205Q96 212 94 216Q92 219 90 221Q87 222 82 222H65Q60 222 58 220Q56 218 56 214V186H44Q44 201 35 211Q26 221 9 224ZM7 166V143H45V132H55V143H93V166H84V151H16V166ZM22 169V160H78V169Z"/></svg>
+  <h1 id="puzzle-title">Impossible puzzle.</h1>
+  <div class="puzzle-board">
+    <svg id="puzzle-svg" viewBox="-222 -222 444 444" role="group" aria-label="Puzzle board"></svg>
+    <button id="puzzle-disc" type="button"><span>Start</span></button>
+  </div>
+  <div class="puzzle-info">
+    <p id="puzzle-note"><span>Five minutes.</span><br><span>5,245,785 ways to get it wrong.</span></p>
+    <dl class="puzzle-stats" id="puzzle-stats">
+      <div><dd id="puzzle-a"></dd><dt id="puzzle-a-label"></dt></div>
+      <div><dd id="puzzle-b"></dd><dt id="puzzle-b-label"></dt></div>
+      <div><dd id="puzzle-c"></dd><dt id="puzzle-c-label"></dt></div>
+    </dl>
+    <div class="puzzle-actions">
+      <button id="puzzle-again" class="puzzle-btn" type="button">Play again</button>
+      <button id="puzzle-share" class="puzzle-btn puzzle-btn-light" type="button">Share</button>
+    </div>
+  </div>
+  <p id="puzzle-status" class="puzzle-status" role="status"></p>
+  <noscript><p class="puzzle-noscript">The puzzle needs JavaScript.</p></noscript>
+</main>
+<div id="puzzle-copy" hidden>
+  <span data-key="play">Close the flower.</span>
+  <span data-key="solved">Finished.</span>
+  <span data-key="over">Time.</span>
+  <span data-key="turn">Drag the circles to turn them.</span>
+  <span data-key="goal">Bring all six petals to the middle.</span>
+  <span data-key="sharenote">Share your result.</span>
+  <span data-key="hidden">The puzzle is hidden again.</span>
+  <span data-key="today">Today’s best:</span>
+  <span data-key="left">left</span>
+  <span data-key="moves">moves</span>
+  <span data-key="done">solved</span>
+  <span data-key="time">time</span>
+  <span data-key="best">moves, best is</span>
+  <span data-key="beaten">of players beaten</span>
+  <span data-key="first">so far today</span>
+  <span data-key="again">Play again</span>
+  <span data-key="retry">Try again</span>
+  <span data-key="share">Share</span>
+  <span data-key="copied">Copied</span>
+  <span data-key="closed">Closed</span>
+  <span data-key="circle">Circle</span>
+  <span data-key="offline">The puzzle didn’t load. Check your connection and try again.</span>
+  <span data-key="unsaved">Your result wasn’t saved. Check your connection.</span>
+  <span data-key="brag">Can you beat me?</span>
+</div>
+<script type="module" src="@/scripts/entries/puzzle.js"></script></body></html>

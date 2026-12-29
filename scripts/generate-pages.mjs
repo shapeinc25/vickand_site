@@ -25,6 +25,7 @@ export function generatePages(root, { development = false, turnstileSiteKey = ""
     { route: "terms", template: "document.html", kind: "terms" },
     { route: "support", template: "support.html", kind: "support" },
     { route: "email-preferences", template: "email-preferences.html", kind: "email-preferences", noindex: true },
+    { route: "impossiblepuzzle", template: "puzzle.html", kind: "puzzle" },
     { route: "404", template: "not-found.html", kind: "not-found", noindex: true },
   ];
   if (!site.publisher.name || !site.publisher.postalAddress || !site.publisher.email)
@@ -69,7 +70,7 @@ export function generatePages(root, { development = false, turnstileSiteKey = ""
           ? "Vickand — Apps, games & thoughtful design"
           : page.kind === "ux"
             ? "UX & design for apps and games — Vickand"
-            : `${t({ privacy: "Website Privacy Policy", terms: "Website Terms of Use", support: "Support", "email-preferences": "Email preferences", "not-found": "Page not found" }[page.kind])} — Vickand`,
+            : `${t({ privacy: "Website Privacy Policy", terms: "Website Terms of Use", support: "Support", "email-preferences": "Email preferences", puzzle: "Impossible puzzle", "not-found": "Page not found" }[page.kind])} — Vickand`,
       );
       const description = localized(
         `${page.kind}Description`,
@@ -92,6 +93,7 @@ export function generatePages(root, { development = false, turnstileSiteKey = ""
         homeUrl: routeFor("", lang),
         uxUrl: routeFor("ux", lang),
         makeTreeUrl: "https://make-tree.vickand.com" + routeFor("", lang),
+        puzzleUrl: routeFor("impossiblepuzzle", lang),
         alternateUrl: routeFor(page.kind === "ux" ? "" : "ux", lang),
         toggleLabel: html(t(page.kind === "ux" ? "Go to Apps & Games" : "Go to UX & Design")),
         publisherName: html(site.publisher.name),
@@ -99,7 +101,7 @@ export function generatePages(root, { development = false, turnstileSiteKey = ""
         supportEmail: html(site.publisher.email),
         releaseConsentVersion: html(legal.releaseConsentVersion),
         turnstileSiteKey: html(turnstileSiteKey),
-        image: `${origin}/og-image${lang === "ru" ? "-ru" : lang === "uk" ? "-ua" : ""}.jpg`,
+        image: `${origin}/${page.kind === "puzzle" ? "og-puzzle" : "og-image"}${lang === "ru" ? "-ru" : lang === "uk" ? "-ua" : ""}.jpg`,
         alternates:
           languages
             .map((l) => `<link rel="alternate" hreflang="${l}" href="${origin}${routeFor(page.route, l)}">`)
