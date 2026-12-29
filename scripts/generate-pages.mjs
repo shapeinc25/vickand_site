@@ -149,7 +149,7 @@ export function generatePages(root, { development = false, turnstileSiteKey = ""
         vars.documentTitle = html(text(document.title));
         vars.documentIntro = html(
           page.kind === "privacy"
-            ? localized("privacyUpdated", "Last updated: 8 December 2026")
+            ? localized("privacyUpdated", "Last updated: 29 December 2026")
             : localized("legalUpdated", "Last updated: 27 November 2026"),
         );
         vars.documentToc = document.sections.map((s) => `<a href="#${html(s.id)}">${html(s.title)}</a>`).join("");

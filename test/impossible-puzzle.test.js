@@ -24,7 +24,7 @@ function setup() {
   // One turn away from solved, so the test can finish a round. The live positions need seven.
   const mask = turn(home, 1, 1).reduce((sum, petal) => sum + 2 ** petal, 0);
   const env = {
-    DB: { prepare, batch: (list) => Promise.all(list.map((s) => s.run())) },
+    DB: { prepare },
     LIMIT: { limit: async () => ({ success: true }) },
     SEED: "test",
     BASES: mask.toString(36),
@@ -41,7 +41,7 @@ function setup() {
     );
     return { status: response.status, data: response.status === 200 ? await response.json() : null };
   };
-  return { db, call };
+  return { db, call, env };
 }
 
 // Finds the one turn that solves it, then pads to the seven moves the server requires.
@@ -120,4 +120,19 @@ test("ranking goes by moves, then time, and test links stay apart", async () => 
   assert.equal(result.beaten, 3);
   const preview = "https://vickand-site-git-impossible-puzzle-x.vercel.app";
   assert.equal((await call("/today", null, preview)).data.best.moves, 20);
+});
+
+test("results are deleted within a week", async () => {
+  const { db, env } = setup();
+  for (let age = 0; age < 9; age++)
+    db.prepare("INSERT INTO rounds VALUES (?, 'live', date('now', ?), 'p', 0, 0, 7, 1000)").run(
+      String(age),
+      `-${age} days`,
+    );
+  await worker.scheduled({}, env);
+  const left = db.prepare("SELECT id FROM rounds ORDER BY id").all();
+  assert.deepEqual(
+    left.map((row) => row.id),
+    ["0", "1", "2", "3", "4", "5"],
+  );
 });

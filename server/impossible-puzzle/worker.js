@@ -6,7 +6,7 @@ import { countHome, turn, variant } from "../../src/scripts/puzzle/geometry.js";
 const LIMIT = 300000;
 const GRACE = 3000;
 const BEST = 7;
-const KEEP_DAYS = 30;
+const KEEP_DAYS = 7;
 const DAY = 86400000;
 const PREVIEW = /^https:\/\/vickand-site-[a-z0-9-]+\.vercel\.app$/;
 const ID = /^[a-f0-9]{32}$/;
@@ -41,19 +41,9 @@ async function start(env, scope, { player }, now) {
     return { id: last.id, petals: await puzzle(env, last.day, last.n), left: last.started + LIMIT - now };
   const n = last && last.day === day ? last.n + 1 : 0;
   const id = crypto.randomUUID().replaceAll("-", "");
-  const statements = [
-    env.DB.prepare("INSERT INTO rounds (id, scope, day, player, n, started) VALUES (?, ?, ?, ?, ?, ?)").bind(
-      id,
-      scope,
-      day,
-      player,
-      n,
-      now,
-    ),
-  ];
-  if (Math.random() < 0.02)
-    statements.push(env.DB.prepare("DELETE FROM rounds WHERE day < ?").bind(today(now - KEEP_DAYS * DAY)));
-  await env.DB.batch(statements);
+  await env.DB.prepare("INSERT INTO rounds (id, scope, day, player, n, started) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(id, scope, day, player, n, now)
+    .run();
   return { id, petals: await puzzle(env, day, n), left: LIMIT };
 }
 
@@ -106,6 +96,12 @@ async function best(env, scope, now) {
 }
 
 export default {
+  // Runs once a day. The privacy page promises that results are gone within a week.
+  async scheduled(event, env) {
+    await env.DB.prepare("DELETE FROM rounds WHERE day <= ?")
+      .bind(today(Date.now() - (KEEP_DAYS - 1) * DAY))
+      .run();
+  },
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     const live = env.ORIGINS.split(" ").includes(origin);
