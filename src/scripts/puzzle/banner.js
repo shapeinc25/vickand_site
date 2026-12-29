@@ -34,8 +34,8 @@ export async function banner({ title, moves, time, rank, address, won, path }) {
     c.fillStyle = colour;
     c.fillText(text, x, y);
   };
-  if (image) c.drawImage(image, 68, 56, 80, 80);
-  write(address, 28, body, 105, value("--text-secondary"), 168, 400);
+  if (image) c.drawImage(image, 67, 52, 100, 100);
+  write(address, 34, body, 113, ink, 184, 470);
   write(title, 46, display, 292, ink);
   write(moves, 104, display, 402, ink);
   write(time, 104, display, 506, ink);
