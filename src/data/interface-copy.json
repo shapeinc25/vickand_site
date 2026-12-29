@@ -122,7 +122,8 @@
     "The puzzle didn’t load. Check your connection and try again.": "Головоломка не загрузилась. Проверьте соединение и попробуйте ещё раз.",
     "Your result wasn’t saved. Check your connection.": "Результат не сохранился. Проверьте соединение.",
     "Can you beat me?": "Сможете лучше?",
-    "The puzzle needs JavaScript.": "Для головоломки нужен JavaScript."
+    "The puzzle needs JavaScript.": "Для головоломки нужен JavaScript.",
+    "1st": "1-й"
   },
   "uk": {
     "Make a tree": "Створити ялинку",
@@ -246,6 +247,7 @@
     "The puzzle didn’t load. Check your connection and try again.": "Головоломка не завантажилася. Перевірте з’єднання та спробуйте ще раз.",
     "Your result wasn’t saved. Check your connection.": "Результат не збережено. Перевірте з’єднання.",
     "Can you beat me?": "Зможете краще?",
-    "The puzzle needs JavaScript.": "Для головоломки потрібен JavaScript."
+    "The puzzle needs JavaScript.": "Для головоломки потрібен JavaScript.",
+    "1st": "1-й"
   }
 }

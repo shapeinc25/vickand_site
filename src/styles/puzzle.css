@@ -238,6 +238,7 @@ body:is([data-state="play"], [data-state="solved"]) #puzzle-disc {
 }
 [data-state="start"] :is(.puzzle-stats, .puzzle-actions),
 [data-state="play"] .puzzle-actions,
+[data-state="solved"] #puzzle-apps,
 [data-state="over"] #puzzle-share {
   display: none;
 }
@@ -258,6 +259,8 @@ body:is([data-state="play"], [data-state="solved"]) #puzzle-disc {
   background: var(--accent-hover);
   color: #fff;
   font: 500 18px/28px var(--font-body);
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 .puzzle-btn:hover {

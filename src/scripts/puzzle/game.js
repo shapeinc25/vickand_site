@@ -1,3 +1,4 @@
+import { banner } from "./banner.js";
 import { centres, circles, countHome, home, petals, turn } from "./geometry.js";
 
 const API = import.meta.env.VITE_PUZZLE_API || "https://impossible-puzzle-api.vickand.com";
@@ -62,6 +63,12 @@ const clock = (ms) => {
 };
 const took = (ms) => clock(Math.floor(ms / 1000) * 1000);
 
+// Russian and Ukrainian change the word with the number.
+const forms = { en: ["move", "moves", "moves"], ru: ["ход", "хода", "ходов"], uk: ["хід", "ходи", "ходів"] };
+const lang = document.documentElement.lang;
+const word = (n) => (forms[lang] || forms.en)[{ one: 0, few: 1 }[new Intl.PluralRules(lang).select(n)] ?? 2];
+
+let picture = null; // the banner for the last result
 let round = null; // { id, state, moves, ends }
 let spin = null; // the circle being turned
 let result = null;
@@ -244,7 +251,7 @@ svg.addEventListener("keydown", (event) => {
 /* ---- a round ---- */
 function progress() {
   const done = Math.round((countHome(round.state) / 6) * 100);
-  stat("b", round.moves.length, copy.moves);
+  stat("b", round.moves.length, word(round.moves.length));
   if ($("c").textContent !== done + "%") $("status").textContent = `${done}% ${copy.done}`;
   stat("c", done + "%", copy.done);
 }
@@ -275,7 +282,7 @@ async function start() {
           round.moves.push([circle, steps]);
         }
     } catch {}
-    result = null;
+    result = picture = null;
     build();
     note(copy.turn, copy.goal);
     stat("a", clock(data.left), copy.left);
@@ -301,7 +308,7 @@ function over() {
   disc.firstElementChild.textContent = copy.closed;
   disc.disabled = true;
   stat("a", "0:00", copy.left);
-  stat("b", moves, copy.moves);
+  stat("b", moves, word(moves));
   stat("c", done + "%", copy.done);
   note(copy.hidden);
   $("again").textContent = copy.retry;
@@ -334,8 +341,20 @@ async function solved() {
       result = data;
       stat("a", took(data.ms));
       if (data.others) stat("c", Math.round((data.beaten / data.others) * 100) + "%", copy.beaten);
-      else stat("c", "#1", copy.first);
-      $("status").textContent = `${copy.solved} ${took(data.ms)}, ${data.moves} ${copy.moves}`;
+      else stat("c", copy.place, copy.first);
+      // Drawn ahead of the tap: phones only open the share sheet straight from one.
+      banner({
+        title: title + ".",
+        moves: `${data.moves} ${word(data.moves)}`,
+        time: took(data.ms),
+        rank: `${$("c").textContent} ${$("c-label").textContent}`,
+        address: "vickand.com/impossiblepuzzle",
+        won: home,
+        path: petalPath,
+      })
+        .then((file) => result === data && (picture = file))
+        .catch(() => {});
+      $("status").textContent = `${copy.solved} ${took(data.ms)}, ${data.moves} ${word(data.moves)}`;
       return;
     } catch (error) {
       if (/late|^4(?!29)/.test(error.message)) break;
@@ -352,18 +371,21 @@ $("again").addEventListener("click", () => {
   disc.disabled = false;
   start();
 });
+const title = document.title.split(" — ")[0];
+const address = location.origin + location.pathname;
 $("share").addEventListener("click", async () => {
   if (!result) return;
-  const url = location.origin + location.pathname;
-  const text = `${document.title.split(" — ")[0]}: ${result.moves} ${copy.moves}, ${took(result.ms)}. ${copy.brag}`;
+  const text = `${title}: ${result.moves} ${word(result.moves)}, ${took(result.ms)}. ${copy.brag}`;
   if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    // With a picture some apps drop the link, so it travels inside the text.
+    const withPicture = picture && { files: [picture], text: `${text} ${address}` };
     try {
-      await navigator.share({ text, url });
+      await navigator.share(withPicture && navigator.canShare?.(withPicture) ? withPicture : { text, url: address });
     } catch {}
     return;
   }
   try {
-    await navigator.clipboard.writeText(`${text} ${url}`);
+    await navigator.clipboard.writeText(`${text} ${address}`);
     $("share").textContent = $("status").textContent = copy.copied;
     setTimeout(() => ($("share").textContent = copy.share), 2000);
   } catch {}
@@ -372,6 +394,9 @@ $("share").addEventListener("click", async () => {
 api("/today")
   .then(({ best }) => {
     if (best && document.body.dataset.state === "start")
-      $("note").append(document.createElement("br"), `${copy.today} ${best.moves} ${copy.moves}, ${took(best.ms)}.`);
+      $("note").append(
+        document.createElement("br"),
+        `${copy.today} ${best.moves} ${word(best.moves)}, ${took(best.ms)}.`,
+      );
   })
   .catch(() => {});
