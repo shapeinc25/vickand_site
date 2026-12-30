@@ -21,6 +21,16 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    {
+      "source": "/impossiblepuzzle/r/:code/",
+      "destination": "/api/puzzle-result/?code=:code&lang=en"
+    },
+    {
+      "source": "/:lang(ru|uk)/impossiblepuzzle/r/:code/",
+      "destination": "/api/puzzle-result/?code=:code&lang=:lang"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
