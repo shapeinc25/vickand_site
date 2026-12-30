@@ -61,7 +61,8 @@ export function page(result, code, lang, origin) {
   const play = `${lang === "en" ? "" : "/" + lang}/impossiblepuzzle/`;
   const url = `${origin}${play}r/${code}/`;
   const title = `${words.title}: ${result.moves} ${movesWord(lang, result.moves)}, ${clock(result.seconds)}`;
-  const image = `${origin}/api/puzzle-result/?code=${code}&amp;lang=${lang}&amp;banner=1`;
+  // Not under /api/: robots.txt closes that to the apps that fetch previews.
+  const image = `${url}banner.png`;
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${title}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${words.brag}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Vickand"><meta property="og:url" content="${url}">

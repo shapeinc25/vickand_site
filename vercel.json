@@ -23,6 +23,14 @@
   ],
   "rewrites": [
     {
+      "source": "/impossiblepuzzle/r/:code/banner.png",
+      "destination": "/api/puzzle-result/?code=:code&lang=en&banner=1"
+    },
+    {
+      "source": "/:lang(ru|uk)/impossiblepuzzle/r/:code/banner.png",
+      "destination": "/api/puzzle-result/?code=:code&lang=:lang&banner=1"
+    },
+    {
       "source": "/impossiblepuzzle/r/:code/",
       "destination": "/api/puzzle-result/?code=:code&lang=en"
     },

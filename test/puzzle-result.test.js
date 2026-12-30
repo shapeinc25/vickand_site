@@ -13,7 +13,7 @@ test("a result code is read, and anything else is refused", () => {
 test("a shared link previews the banner and leads to the puzzle", async () => {
   const html = await get("code=21-108-94&lang=ru").text();
   assert.match(html, /Невозможная головоломка: 21 ход, 1:48/);
-  assert.match(html, /https:\/\/vickand\.com\/api\/puzzle-result\/\?code=21-108-94&amp;lang=ru&amp;banner=1/);
+  assert.match(html, /og:image" content="https:\/\/vickand\.com\/ru\/impossiblepuzzle\/r\/21-108-94\/banner\.png"/);
   assert.match(html, /location\.replace\("\/ru\/impossiblepuzzle\/"\)/);
   assert.equal(get("code=<script>").headers.get("Location"), "/impossiblepuzzle/");
 });
