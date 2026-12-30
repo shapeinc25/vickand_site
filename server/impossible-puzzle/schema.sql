@@ -9,3 +9,12 @@ CREATE TABLE IF NOT EXISTS rounds (
   ms INTEGER
 );
 CREATE INDEX IF NOT EXISTS rounds_day ON rounds (scope, day, player);
+CREATE TABLE IF NOT EXISTS days (
+  day TEXT PRIMARY KEY,
+  players INTEGER NOT NULL,
+  rounds INTEGER NOT NULL,
+  solved INTEGER NOT NULL,
+  solvers INTEGER NOT NULL,
+  moves INTEGER,
+  ms INTEGER
+);

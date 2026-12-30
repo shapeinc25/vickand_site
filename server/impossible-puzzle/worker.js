@@ -1,6 +1,7 @@
 // Score server for /impossiblepuzzle/, a Cloudflare Worker with a D1 database.
 // It hands out a puzzle only when a round starts, keeps the time itself and replays the moves before it saves a score.
 // Secrets: SEED (picks the day's puzzles) and BASES (the starting positions). Neither belongs in this public repository.
+import { stats, totals } from "./stats.js";
 import { countHome, turn, variant } from "../../src/scripts/puzzle/geometry.js";
 
 const LIMIT = 300000;
@@ -97,12 +98,15 @@ async function best(env, scope, now) {
 
 export default {
   // Runs once a day. The privacy page promises that results are gone within a week.
+  // The daily totals are written first, so nothing is lost.
   async scheduled(event, env) {
+    await totals(env, today(Date.now())).run();
     await env.DB.prepare("DELETE FROM rounds WHERE day <= ?")
       .bind(today(Date.now() - (KEEP_DAYS - 1) * DAY))
       .run();
   },
   async fetch(request, env) {
+    if (new URL(request.url).pathname.startsWith("/stats")) return stats(request, env, today(Date.now()));
     const origin = request.headers.get("Origin") || "";
     const live = env.ORIGINS.split(" ").includes(origin);
     if (!live && !PREVIEW.test(origin)) return new Response("Not found", { status: 404 });

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import worker from "../server/impossible-puzzle/worker.js";
 import { circles, countHome, home, petals, turn, variant } from "../src/scripts/puzzle/geometry.js";
 
@@ -18,6 +19,7 @@ function setup() {
       bind: (...args) => ((values = args), statement),
       first: async () => db.prepare(sql).get(...values) ?? null,
       run: async () => db.prepare(sql).run(...values),
+      all: async () => ({ results: db.prepare(sql).all(...values) }),
     };
     return statement;
   };
@@ -135,4 +137,37 @@ test("results are deleted within a week", async () => {
     left.map((row) => row.id),
     ["0", "1", "2", "3", "4", "5"],
   );
+});
+
+test("daily totals outlive the results, and only the key opens them", async () => {
+  const { db, env } = setup();
+  env.STATS_HASH = createHash("sha256").update("key").digest("hex");
+  const add = (id, scope, age, who, moves, ms) =>
+    db
+      .prepare("INSERT INTO rounds VALUES (?, ?, date('now', ?), ?, 0, 0, ?, ?)")
+      .run(id, scope, `-${age} days`, who, moves, ms);
+  add("1", "live", 6, "p1", 9, 80000);
+  add("2", "live", 6, "p1", 9, 70000);
+  add("3", "live", 6, "p2", null, null);
+  add("4", "live", 1, "p1", null, null);
+  add("5", "live", 0, "p1", 12, 60000);
+  add("6", "test", 6, "p3", 7, 1000);
+  await worker.scheduled({}, env);
+  await worker.scheduled({}, env);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM days").get().n, 2, "today is not closed yet");
+  const get = (path, key) =>
+    worker.fetch(new Request("https://api.test" + path, { headers: { Authorization: "Bearer " + key } }), env);
+  assert.equal((await get("/stats/data", "wrong")).status, 404);
+  assert.equal((await get("/stats/data", "")).status, 404);
+  const { days } = await (await get("/stats/data", "key")).json();
+  assert.deepEqual(
+    days.map((d) => [d.players, d.rounds, d.solved, d.solvers, d.moves, d.ms]),
+    [
+      [1, 1, 1, 1, 12, 60000],
+      [1, 1, 0, 0, null, null],
+      [2, 3, 2, 1, 9, 70000],
+    ],
+  );
+  assert.ok(!JSON.stringify(days).includes("p1"));
+  assert.match(await (await get("/stats", "")).text(), /Impossible puzzle/);
 });
