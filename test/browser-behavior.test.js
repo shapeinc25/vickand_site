@@ -506,12 +506,19 @@ test("ad landing: optional consent and successful delivery are both required for
   const defaultConsent = queued.find((entry) => entry[0] === "consent" && entry[1] === "default")[2];
   assert.equal(defaultConsent.ad_personalization, "denied");
   allow.click();
-  w.dispatchEvent(new w.CustomEvent("vickand:ux-lead-confirmed", { detail: { requestId: events[0][2].transaction_id, recorded: true } }));
+  w.dispatchEvent(
+    new w.CustomEvent("vickand:ux-lead-confirmed", {
+      detail: { requestId: events[0][2].transaction_id, recorded: true },
+    }),
+  );
   assert.equal(Array.from(w.dataLayer).filter((entry) => entry[0] === "event").length, 1);
 });
 
 test("declining measurement never prevents submission and organic visits do not show the ad consent", async (t) => {
-  for (const [url, hidden] of [["https://vickand.com/ux/?utm_source=google&utm_medium=cpc", false], ["https://vickand.com/ux/", true]]) {
+  for (const [url, hidden] of [
+    ["https://vickand.com/ux/?utm_source=google&utm_medium=cpc", false],
+    ["https://vickand.com/ux/", true],
+  ]) {
     const { w, d, run } = fixture(t, ux, url);
     w.fetch = async () => ({ ok: true, json: async () => ({ ok: true }) });
     run("src/scripts/common/forms.js");
@@ -527,12 +534,24 @@ test("declining measurement never prevents submission and organic visits do not 
   }
 });
 
-
 test("ad preference is remembered, can be revoked, and remains separate from the form", (t) => {
-  const { w, d, run } = fixture(t, ux.replace("<!-- @include layout/footer.html -->", source("src/partials/layout/footer.html")), "https://vickand.com/ux/?utm_source=google&utm_medium=cpc");
+  const { w, d, run } = fixture(
+    t,
+    ux.replace("<!-- @include layout/footer.html -->", source("src/partials/layout/footer.html")),
+    "https://vickand.com/ux/?utm_source=google&utm_medium=cpc",
+  );
   const banner = d.getElementById("ux-ad-consent");
   const settings = d.getElementById("ux-ad-settings");
-  w.localStorage.setItem("vickand:ad-measurement:v1", JSON.stringify({ choice: "allow", expires: Date.now() + 1000, version: "2026-12-24-v1", locale: "en", consentedAt: new Date().toISOString() }));
+  w.localStorage.setItem(
+    "vickand:ad-measurement:v1",
+    JSON.stringify({
+      choice: "allow",
+      expires: Date.now() + 1000,
+      version: "2026-12-24-v1",
+      locale: "en",
+      consentedAt: new Date().toISOString(),
+    }),
+  );
   run("src/scripts/ux/ads-conversion.js");
   assert.equal(banner.hidden, true);
   assert.equal(settings.hidden, false);
@@ -545,12 +564,26 @@ test("ad preference is remembered, can be revoked, and remains separate from the
   assert.equal(w.gtag, undefined);
 });
 
-
 test("UX request uses on-demand managed Turnstile without interaction unless required", async (t) => {
   const { w, d, run } = fixture(t, ux.replace('data-turnstile-sitekey=""', 'data-turnstile-sitekey="test-public-key"'));
   let options, removed, request;
-  w.turnstile = { render(container, config) { assert.equal(container.className, "ux-challenge"); options = config; return 7; }, execute() { options.callback("fresh-ux-token"); }, remove(id) { removed = id; } };
-  w.fetch = async (_url, init) => { request=JSON.parse(init.body); return { ok: true, json: async () => ({ ok: true }) }; };
+  w.turnstile = {
+    render(container, config) {
+      assert.equal(container.className, "ux-challenge");
+      options = config;
+      return 7;
+    },
+    execute() {
+      options.callback("fresh-ux-token");
+    },
+    remove(id) {
+      removed = id;
+    },
+  };
+  w.fetch = async (_url, init) => {
+    request = JSON.parse(init.body);
+    return { ok: true, json: async () => ({ ok: true }) };
+  };
   run("src/scripts/common/forms.js");
   submit(w, fillUxLead(d));
   await settle();
@@ -561,11 +594,17 @@ test("UX request uses on-demand managed Turnstile without interaction unless req
   assert.equal(removed, 7);
 });
 
-
 test("accepted form without confirmed consent receipt never loads Google Ads", async (t) => {
-  const { w, d, run } = fixture(t, ux.replace('{{lang}}', 'en'), "https://vickand.com/ux/?utm_source=google&utm_medium=cpc");
+  const { w, d, run } = fixture(
+    t,
+    ux.replace("{{lang}}", "en"),
+    "https://vickand.com/ux/?utm_source=google&utm_medium=cpc",
+  );
   let body;
-  w.fetch = async (_url, init) => { body = JSON.parse(init.body); return { ok: true, json: async () => ({ ok: true }) }; };
+  w.fetch = async (_url, init) => {
+    body = JSON.parse(init.body);
+    return { ok: true, json: async () => ({ ok: true }) };
+  };
   run("src/scripts/common/forms.js");
   run("src/scripts/ux/ads-conversion.js");
   d.getElementById("ux-ad-allow").click();
@@ -578,7 +617,6 @@ test("accepted form without confirmed consent receipt never loads Google Ads", a
   assert.equal(w.gtag, undefined);
 });
 
-
 test("consent chip yields to UX form typing on small screens", (t) => {
   const { d, run } = fixture(t, ux, "https://vickand.com/ux/?utm_source=google&utm_medium=cpc");
   run("src/scripts/ux/ads-conversion.js");
@@ -588,10 +626,15 @@ test("consent chip yields to UX form typing on small screens", (t) => {
   assert.equal(d.body.classList.contains("ux-ad-typing"), false);
 });
 
-
 test("paid UX landing preserves attribution on same-site UX and locale links only", (t) => {
-  const html = ux + '<a id="qa-same" href="/ux/#ux-req">Same</a><a id="qa-locale" href="/ru/ux/">Language</a><a id="qa-other" href="/privacy/">Other</a><a id="qa-external" href="https://example.invalid/ux/">External</a><a id="qa-hash" href="#ux-req">Hash</a>';
-  const { d, run } = fixture(t, html, "https://vickand.com/ux/?gclid=synthetic&utm_source=google&utm_medium=cpc&private_param=no-copy");
+  const html =
+    ux +
+    '<a id="qa-same" href="/ux/#ux-req">Same</a><a id="qa-locale" href="/ru/ux/">Language</a><a id="qa-other" href="/privacy/">Other</a><a id="qa-external" href="https://example.invalid/ux/">External</a><a id="qa-hash" href="#ux-req">Hash</a>';
+  const { d, run } = fixture(
+    t,
+    html,
+    "https://vickand.com/ux/?gclid=synthetic&utm_source=google&utm_medium=cpc&private_param=no-copy",
+  );
   run("src/scripts/ux/ads-conversion.js");
   for (const id of ["qa-same", "qa-locale"]) {
     const dest = new URL(d.getElementById(id).href);

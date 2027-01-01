@@ -9,7 +9,13 @@ const LOCALES = new Set(["en", "ru", "uk"]);
 const ADS_CONSENT_VERSION = "2026-12-24-v1";
 const ADS_CONSENT_MAX_AGE = 180 * 24 * 60 * 60 * 1000;
 function advertisingConsentHeader(value) {
-  if (!value || value.version !== ADS_CONSENT_VERSION || !LOCALES.has(value.locale) || typeof value.consentedAt !== "string") return null;
+  if (
+    !value ||
+    value.version !== ADS_CONSENT_VERSION ||
+    !LOCALES.has(value.locale) ||
+    typeof value.consentedAt !== "string"
+  )
+    return null;
   const timestamp = Date.parse(value.consentedAt);
   const now = Date.now();
   if (!Number.isFinite(timestamp) || timestamp > now + 5 * 60_000 || timestamp < now - ADS_CONSENT_MAX_AGE) return null;
@@ -177,7 +183,9 @@ export function createFormsHandler({
     // The existing private notification email retains the exact consent version,
     // language and timestamp; no new recipient or extra email is needed.
     const adsConsent = kind === "contact" ? advertisingConsentHeader(body.adsConsent) : null;
-    const fingerprint = createHash("sha256").update(JSON.stringify({ kind, email, variables, ...(adsConsent ? { adsConsent } : {}) })).digest("hex");
+    const fingerprint = createHash("sha256")
+      .update(JSON.stringify({ kind, email, variables, ...(adsConsent ? { adsConsent } : {}) }))
+      .digest("hex");
     try {
       const { data, error } = await client(env.RESEND_API_KEY).emails.send(
         {
