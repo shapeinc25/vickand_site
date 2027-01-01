@@ -429,7 +429,13 @@ function configureForm(form, kind) {
       if ((waitlistEmail || kind === "contact") && form.dataset.turnstileSitekey) {
         setStatus(t(waitlistEmail ? "Checking for bots…" : "Verifying your request…"));
         const token = await formChallengeToken(form, waitlistEmail ? "release_subscribe" : "ux_contact").catch(() => {
-          throw new Error(t(waitlistEmail ? "Bot check failed. Please try again." : "Couldn’t verify your request. Please try again or email support@vickand.com."));
+          throw new Error(
+            t(
+              waitlistEmail
+                ? "Bot check failed. Please try again."
+                : "Couldn’t verify your request. Please try again or email support@vickand.com.",
+            ),
+          );
         });
         requestBody = JSON.stringify({ ...payload, turnstileToken: token });
         setStatus("");
@@ -443,7 +449,14 @@ function configureForm(form, kind) {
         signal: controller.signal,
       });
       const result = await response.json().catch(() => ({}));
-      if ((waitlistEmail || kind === "contact") && result.error === "challenge") throw new Error(t(waitlistEmail ? "Bot check failed. Please try again." : "Couldn’t verify your request. Please try again or email support@vickand.com."));
+      if ((waitlistEmail || kind === "contact") && result.error === "challenge")
+        throw new Error(
+          t(
+            waitlistEmail
+              ? "Bot check failed. Please try again."
+              : "Couldn’t verify your request. Please try again or email support@vickand.com.",
+          ),
+        );
       if (waitlistEmail && result.error === "opted-out")
         throw new Error(t("This address has opted out. Contact support to subscribe again."));
       if (waitlistEmail && !response.ok) throw new Error(t("We couldn’t subscribe you. Please try again."));
